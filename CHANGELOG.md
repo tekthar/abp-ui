@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.2.0-next.44
+
+A prerelease under npm's `next` tag.
+
+- `DataTable` draws its empty state under the table, not in a cell: a wide table scrolls sideways on a phone and cut a
+  drawn empty page off.
+
 ## 0.2.0-next.43
 
 A prerelease under npm's `next` tag.

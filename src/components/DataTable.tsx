@@ -286,7 +286,8 @@ export function DataTable<T>({
   const colCount = columns.length;
   const align = (c: DataTableColumn<T>) => (c.numeric ? 'end' : (c.align ?? 'start'));
 
-  let body: ReactNode;
+  let body: ReactNode = null;
+  let emptyNode: ReactNode = null;
   if (error) {
     body = (
       <Table.Row>
@@ -307,13 +308,8 @@ export function DataTable<T>({
       </Table.Row>
     ));
   } else if (sorted.length === 0) {
-    body = (
-      <Table.Row>
-        <Table.Cell colSpan={colCount} p="0">
-          {typeof empty === 'string' || empty == null ? <EmptyState title={empty ?? labels.noData} /> : empty}
-        </Table.Cell>
-      </Table.Row>
-    );
+    // Under the table, not in it: a wide table scrolls sideways on a phone and would cut the empty state off.
+    emptyNode = typeof empty === 'string' || empty == null ? <EmptyState title={empty ?? labels.noData} /> : empty;
   } else {
     // A folded group's rows aren't drawn: the keyboard moves through the rows that are.
     const treeRows: TreeRow<T>[] | null = tree ? visibleInTree(inTree(sorted, tree.keyOf, tree.parentOf, tree.context ?? []), treeFolded) : null;
@@ -585,6 +581,7 @@ export function DataTable<T>({
           <Table.Body>{body}</Table.Body>
         </Table.Root>
       </chakra.div>
+      {emptyNode != null && <chakra.div borderTopWidth="1px" borderColor="border.muted">{emptyNode}</chakra.div>}
     </chakra.div>
   );
 }
