@@ -151,3 +151,9 @@ export function piecesOf(text: string, marks: readonly TextMark[]): { start: num
 
 /** A figure's kinds as the server names them; anything else reads as other. */
 export const FIGURE_KINDS: readonly string[] = ['chart', 'table', 'diagram', 'photo', 'map', 'other'];
+
+/** Boxes as the API gives them (numbers, or numbers written as strings) as numbers; any that isn't one is left out. */
+export function asBoxes(list: readonly { x: number | string; y: number | string; width: number | string; height: number | string }[] | null | undefined): PageBox[] {
+  return (list ?? []).map((b) => ({ x: Number(b.x), y: Number(b.y), width: Number(b.width), height: Number(b.height) }))
+    .filter((b) => [b.x, b.y, b.width, b.height].every(Number.isFinite) && b.width > 0 && b.height > 0);
+}

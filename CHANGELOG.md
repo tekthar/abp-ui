@@ -1,5 +1,14 @@
 # Changelog
 
+## 0.2.0-next.46
+
+A prerelease under npm's `next` tag.
+
+- The documents area's `api.d.ts` generated from AbpDocuments 0.12.0 as Insight serves it; the viewer's passages,
+  figures and notes use those types, and boxes written as strings are read as numbers. Checked against a live 0.12.0:
+  a PDF's passage marked on its lines, a figure's picture and description, a note added from a selection (its range
+  accepted by the server) and deleted, a Word file's Arabic figure.
+
 ## 0.2.0-next.45
 
 A prerelease under npm's `next` tag.

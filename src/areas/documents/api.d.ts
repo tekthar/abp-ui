@@ -4,43 +4,6 @@
  */
 
 export interface paths {
-    "/api/documents/settings": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get: {
-            parameters: {
-                query?: never;
-                header?: never;
-                path?: never;
-                cookie?: never;
-            };
-            requestBody?: never;
-            responses: {
-                /** @description OK */
-                200: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "text/plain": components["schemas"]["DocumentsSettings"];
-                        "application/json": components["schemas"]["DocumentsSettings"];
-                        "text/json": components["schemas"]["DocumentsSettings"];
-                    };
-                };
-            };
-        };
-        put?: never;
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
     "/api/documents": {
         parameters: {
             query?: never;
@@ -70,9 +33,9 @@ export interface paths {
                         [name: string]: unknown;
                     };
                     content: {
-                        "text/plain": components["schemas"]["DocumentsList"];
                         "application/json": components["schemas"]["DocumentsList"];
                         "text/json": components["schemas"]["DocumentsList"];
+                        "text/plain": components["schemas"]["DocumentsList"];
                     };
                 };
             };
@@ -104,13 +67,93 @@ export interface paths {
                         [name: string]: unknown;
                     };
                     content: {
-                        "text/plain": components["schemas"]["DocumentInfo"];
                         "application/json": components["schemas"]["DocumentInfo"];
                         "text/json": components["schemas"]["DocumentInfo"];
+                        "text/plain": components["schemas"]["DocumentInfo"];
                     };
                 };
             };
         };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/documents/search": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody: {
+                content: {
+                    "application/*+json": components["schemas"]["SearchDocumentsInput"];
+                    "application/json": components["schemas"]["SearchDocumentsInput"];
+                    "text/json": components["schemas"]["SearchDocumentsInput"];
+                };
+            };
+            responses: {
+                /** @description OK */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["SearchResult"];
+                        "text/json": components["schemas"]["SearchResult"];
+                        "text/plain": components["schemas"]["SearchResult"];
+                    };
+                };
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/documents/settings": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description OK */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["DocumentsSettings"];
+                        "text/json": components["schemas"]["DocumentsSettings"];
+                        "text/plain": components["schemas"]["DocumentsSettings"];
+                    };
+                };
+            };
+        };
+        put?: never;
+        post?: never;
         delete?: never;
         options?: never;
         head?: never;
@@ -141,9 +184,9 @@ export interface paths {
                         [name: string]: unknown;
                     };
                     content: {
-                        "text/plain": components["schemas"]["DocumentInfo"];
                         "application/json": components["schemas"]["DocumentInfo"];
                         "text/json": components["schemas"]["DocumentInfo"];
+                        "text/plain": components["schemas"]["DocumentInfo"];
                     };
                 };
             };
@@ -159,9 +202,9 @@ export interface paths {
             };
             requestBody: {
                 content: {
+                    "application/*+json": components["schemas"]["RenameDocumentInput"];
                     "application/json": components["schemas"]["RenameDocumentInput"];
                     "text/json": components["schemas"]["RenameDocumentInput"];
-                    "application/*+json": components["schemas"]["RenameDocumentInput"];
                 };
             };
             responses: {
@@ -171,9 +214,9 @@ export interface paths {
                         [name: string]: unknown;
                     };
                     content: {
-                        "text/plain": components["schemas"]["DocumentInfo"];
                         "application/json": components["schemas"]["DocumentInfo"];
                         "text/json": components["schemas"]["DocumentInfo"];
+                        "text/plain": components["schemas"]["DocumentInfo"];
                     };
                 };
             };
@@ -204,7 +247,52 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
-    "/api/documents/{id}/pages": {
+    "/api/documents/{id}/class": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    id: string;
+                };
+                cookie?: never;
+            };
+            requestBody: {
+                content: {
+                    "application/*+json": components["schemas"]["ClassifyDocumentInput"];
+                    "application/json": components["schemas"]["ClassifyDocumentInput"];
+                    "text/json": components["schemas"]["ClassifyDocumentInput"];
+                };
+            };
+            responses: {
+                /** @description OK */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["DocumentInfo"];
+                        "text/json": components["schemas"]["DocumentInfo"];
+                        "text/plain": components["schemas"]["DocumentInfo"];
+                    };
+                };
+            };
+        };
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/documents/{id}/figures/{figureId}/image": {
         parameters: {
             query?: never;
             header?: never;
@@ -213,13 +301,11 @@ export interface paths {
         };
         get: {
             parameters: {
-                query?: {
-                    from?: number | string;
-                    to?: number | string;
-                };
+                query?: never;
                 header?: never;
                 path: {
                     id: string;
+                    figureId: string;
                 };
                 cookie?: never;
             };
@@ -230,11 +316,7 @@ export interface paths {
                     headers: {
                         [name: string]: unknown;
                     };
-                    content: {
-                        "text/plain": components["schemas"]["DocumentPages"];
-                        "application/json": components["schemas"]["DocumentPages"];
-                        "text/json": components["schemas"]["DocumentPages"];
-                    };
+                    content?: never;
                 };
             };
         };
@@ -283,7 +365,77 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
-    "/api/documents/{id}/class": {
+    "/api/documents/{id}/notes": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: {
+            parameters: {
+                query?: {
+                    page?: number | string;
+                };
+                header?: never;
+                path: {
+                    id: string;
+                };
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description OK */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["DocumentNotes"];
+                        "text/json": components["schemas"]["DocumentNotes"];
+                        "text/plain": components["schemas"]["DocumentNotes"];
+                    };
+                };
+            };
+        };
+        put?: never;
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    id: string;
+                };
+                cookie?: never;
+            };
+            requestBody: {
+                content: {
+                    "application/*+json": components["schemas"]["AddNoteInput"];
+                    "application/json": components["schemas"]["AddNoteInput"];
+                    "text/json": components["schemas"]["AddNoteInput"];
+                };
+            };
+            responses: {
+                /** @description OK */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["DocumentNoteInfo"];
+                        "text/json": components["schemas"]["DocumentNoteInfo"];
+                        "text/plain": components["schemas"]["DocumentNoteInfo"];
+                    };
+                };
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/documents/{id}/notes/{noteId}": {
         parameters: {
             query?: never;
             header?: never;
@@ -297,14 +449,15 @@ export interface paths {
                 header?: never;
                 path: {
                     id: string;
+                    noteId: string;
                 };
                 cookie?: never;
             };
             requestBody: {
                 content: {
-                    "application/json": components["schemas"]["ClassifyDocumentInput"];
-                    "text/json": components["schemas"]["ClassifyDocumentInput"];
-                    "application/*+json": components["schemas"]["ClassifyDocumentInput"];
+                    "application/*+json": components["schemas"]["EditNoteInput"];
+                    "application/json": components["schemas"]["EditNoteInput"];
+                    "text/json": components["schemas"]["EditNoteInput"];
                 };
             };
             responses: {
@@ -314,13 +467,75 @@ export interface paths {
                         [name: string]: unknown;
                     };
                     content: {
-                        "text/plain": components["schemas"]["DocumentInfo"];
-                        "application/json": components["schemas"]["DocumentInfo"];
-                        "text/json": components["schemas"]["DocumentInfo"];
+                        "application/json": components["schemas"]["DocumentNoteInfo"];
+                        "text/json": components["schemas"]["DocumentNoteInfo"];
+                        "text/plain": components["schemas"]["DocumentNoteInfo"];
                     };
                 };
             };
         };
+        post?: never;
+        delete: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    id: string;
+                    noteId: string;
+                };
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description OK */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+            };
+        };
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/documents/{id}/pages": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: {
+            parameters: {
+                query?: {
+                    from?: number | string;
+                    to?: number | string;
+                };
+                header?: never;
+                path: {
+                    id: string;
+                };
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description OK */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["DocumentPages"];
+                        "text/json": components["schemas"]["DocumentPages"];
+                        "text/plain": components["schemas"]["DocumentPages"];
+                    };
+                };
+            };
+        };
+        put?: never;
         post?: never;
         delete?: never;
         options?: never;
@@ -354,52 +569,9 @@ export interface paths {
                         [name: string]: unknown;
                     };
                     content: {
-                        "text/plain": components["schemas"]["DocumentInfo"];
                         "application/json": components["schemas"]["DocumentInfo"];
                         "text/json": components["schemas"]["DocumentInfo"];
-                    };
-                };
-            };
-        };
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/documents/search": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        put?: never;
-        post: {
-            parameters: {
-                query?: never;
-                header?: never;
-                path?: never;
-                cookie?: never;
-            };
-            requestBody: {
-                content: {
-                    "application/json": components["schemas"]["SearchDocumentsInput"];
-                    "text/json": components["schemas"]["SearchDocumentsInput"];
-                    "application/*+json": components["schemas"]["SearchDocumentsInput"];
-                };
-            };
-            responses: {
-                /** @description OK */
-                200: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "text/plain": components["schemas"]["SearchResult"];
-                        "application/json": components["schemas"]["SearchResult"];
-                        "text/json": components["schemas"]["SearchResult"];
+                        "text/plain": components["schemas"]["DocumentInfo"];
                     };
                 };
             };
@@ -414,54 +586,146 @@ export interface paths {
 export type webhooks = Record<string, never>;
 export interface components {
     schemas: {
+        AddNoteInput: {
+            boxes?: null | components["schemas"]["DocumentBox"][];
+            /** Format: uuid */
+            figureId?: null | string;
+            /** Format: int32 */
+            length?: null | number | string;
+            /** Format: int32 */
+            page?: number | string;
+            quote?: null | string;
+            /** Format: int32 */
+            start?: null | number | string;
+            text?: string;
+        };
         ClassifyDocumentInput: {
             dataClass: string;
         };
-        DocumentInfo: {
+        DocumentBox: {
+            /** Format: float */
+            height: number | string;
+            /** Format: float */
+            width: number | string;
+            /** Format: float */
+            x: number | string;
+            /** Format: float */
+            y: number | string;
+        };
+        DocumentFigureInfo: {
+            box: null | components["schemas"]["DocumentBox"];
+            caption: null | string;
+            contentType: string;
+            /** Format: date-time */
+            describedAt: null | string;
+            describedBy: null | string;
+            description: null | string;
             /** Format: uuid */
             id: string;
-            /** Format: uuid */
-            scopeId: null | string;
-            name: string;
-            kind: string;
-            contentType: string;
-            /** Format: int64 */
-            size: number | string;
-            dataClass: string;
-            status: string;
+            kind: null | string;
+            label: string;
+            /** Format: int32 */
+            number: number | string;
+            /** Format: int32 */
+            page: number | string;
             problem: null | string;
+            textInside: null | string;
+        };
+        DocumentInfo: {
             /** Format: date-time */
-            retryAt: null | string;
+            addedAt: string;
+            /** Format: uuid */
+            addedBy: null | string;
+            contentType: string;
+            dataClass: string;
+            /** Format: int32 */
+            figures: number | string;
+            hidden: boolean;
+            /** Format: uuid */
+            id: string;
+            kind: string;
+            name: string;
+            ownerId: null | string;
+            ownerKind: null | string;
             /** Format: int32 */
             pages: number | string;
             /** Format: int32 */
-            passages: number | string;
-            /** Format: int32 */
             pagesFromImages: number | string;
-            /** Format: uuid */
-            addedBy: null | string;
-            /** Format: date-time */
-            addedAt: string;
+            /** Format: int32 */
+            passages: number | string;
+            problem: null | string;
             /** Format: date-time */
             readAt: null | string;
+            /** Format: date-time */
+            retryAt: null | string;
+            /** Format: uuid */
+            scopeId: null | string;
+            /** Format: int64 */
+            size: number | string;
             source: string;
-            ownerKind: null | string;
-            ownerId: null | string;
-            hidden: boolean;
+            status: string;
+        };
+        DocumentNoteInfo: {
+            /** Format: uuid */
+            authorId: null | string;
+            authorName: null | string;
+            boxes: components["schemas"]["DocumentBox"][];
+            /** Format: date-time */
+            createdAt: string;
+            /** Format: uuid */
+            documentId: string;
+            /** Format: date-time */
+            editedAt: null | string;
+            /** Format: uuid */
+            figureId: null | string;
+            /** Format: uuid */
+            id: string;
+            /** Format: int32 */
+            length: null | number | string;
+            mayChange: boolean;
+            /** Format: int32 */
+            page: number | string;
+            quote: null | string;
+            /** Format: int32 */
+            start: null | number | string;
+            text: string;
+        };
+        DocumentNotes: {
+            items: components["schemas"]["DocumentNoteInfo"][];
+            mayNote: boolean;
         };
         DocumentPageText: {
+            figures: components["schemas"]["DocumentFigureInfo"][];
+            fromImage: boolean;
+            /** Format: float */
+            height: null | number | string;
             /** Format: int32 */
             number: number | string;
+            passages: components["schemas"]["DocumentPassagePlace"][];
             text: string;
-            fromImage: boolean;
+            /** Format: float */
+            width: null | number | string;
         };
         DocumentPages: {
             document: components["schemas"]["DocumentInfo"];
             /** Format: int32 */
             from: number | string;
+            pages: components["schemas"]["DocumentPageText"][];
             /** Format: int32 */
             to: number | string;
-            pages: components["schemas"]["DocumentPageText"][];
+        };
+        DocumentPassagePlace: {
+            boxes: components["schemas"]["DocumentBox"][];
+            /** Format: uuid */
+            figureId: null | string;
+            /** Format: uuid */
+            id: string;
+            /** Format: int32 */
+            length: null | number | string;
+            /** Format: int32 */
+            ordinal: number | string;
+            /** Format: int32 */
+            start: null | number | string;
         };
         DocumentsList: {
             items: components["schemas"]["DocumentInfo"][];
@@ -469,37 +733,48 @@ export interface components {
             total: number | string;
         };
         DocumentsSettings: {
+            dataClasses: string[];
+            defaultDataClass: string;
+            extensions: string[];
+            kinds: string[];
             /** Format: int64 */
             maxBytes: number | string;
             /** Format: int32 */
             maxPages: number | string;
-            kinds: string[];
-            extensions: string[];
-            dataClasses: string[];
-            defaultDataClass: string;
+        };
+        EditNoteInput: {
+            text: string;
         };
         FoundPassage: {
-            /** Format: uuid */
-            passageId: string;
+            boxes: components["schemas"]["DocumentBox"][];
+            dataClass: string;
+            /** Format: double */
+            distance: null | number | string;
             /** Format: uuid */
             documentId: string;
             documentName: string;
-            kind: string;
             /** Format: uuid */
-            scopeId: null | string;
-            /** Format: int32 */
-            page: number | string;
+            figureId: null | string;
+            figureLabel: null | string;
             heading: null | string;
-            text: string;
-            dataClass: string;
-            /** Format: double */
-            score: number | string;
+            kind: string;
+            /** Format: int32 */
+            length: null | number | string;
             /** Format: int32 */
             meaningRank: null | number | string;
             /** Format: int32 */
-            wordsRank: null | number | string;
+            page: number | string;
+            /** Format: uuid */
+            passageId: string;
+            /** Format: uuid */
+            scopeId: null | string;
             /** Format: double */
-            distance: null | number | string;
+            score: number | string;
+            /** Format: int32 */
+            start: null | number | string;
+            text: string;
+            /** Format: int32 */
+            wordsRank: null | number | string;
         };
         /** Format: binary */
         IFormFile: string;
@@ -507,18 +782,18 @@ export interface components {
             name: string;
         };
         SearchDocumentsInput: {
+            documentIds?: null | string[];
+            includeSite?: boolean;
             query?: string;
             scopeIds?: null | string[];
-            includeSite?: boolean;
-            documentIds?: null | string[];
             /** Format: int32 */
             take?: number | string;
         };
         SearchResult: {
+            notes: string[];
             passages: components["schemas"]["FoundPassage"][];
             /** Format: int32 */
             withheld: number | string;
-            notes: string[];
         };
     };
     responses: never;

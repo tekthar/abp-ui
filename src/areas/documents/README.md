@@ -8,7 +8,8 @@ its way. The viewer shows a page's text as it was read (what an answer cites), w
 for a PDF or a picture the file itself beside it.
 
 The types in `api.d.ts` are generated with `openapi-typescript` from AbpDocuments.HttpApi's routes and schemas as a
-host's OpenAPI document has them (at the default prefix, `api/documents`):
+host's OpenAPI document has them (at the default prefix, `api/documents`): the host's document cut to the paths under
+`/api/documents` and the schemas they use (0.12.0's came from Insight's), then:
 
 ```bash
 npx openapi-typescript@7.10.1 abpdocuments.json -o src/areas/documents/api.d.ts

@@ -18,7 +18,7 @@ import {
   type HostFile,
 } from '@abpjs/ui';
 import { useDocumentsTexts } from './texts';
-import { findQuote, pageOf, piecesOf, pollDelay, shownType, type TextMark } from './rules';
+import { asBoxes, findQuote, pageOf, piecesOf, pollDelay, shownType, type TextMark } from './rules';
 import { FiguresPanel, NotesPanel, type NoteAnchor } from './DocumentSide';
 import { PdfPageView, usePdfDocument, type PageMark, type PageSelection } from './PdfPage';
 import type { DocumentFigure, DocumentInfo, DocumentNotes, DocumentPages, DocumentPageView } from './types';
@@ -111,13 +111,13 @@ export function DocumentViewer({ documentId, page = 1, highlight, passage, figur
 
   // What the page marks: the passage, the notes (the chosen one in focus), the chosen figure.
   const marks: PageMark[] = [
-    ...(cited && cited.boxes.length ? [{ id: cited.id, kind: 'passage' as const, boxes: cited.boxes, focus: !chosenNote && !chosenFigure }] : []),
+    ...(cited && asBoxes(cited.boxes).length ? [{ id: cited.id, kind: 'passage' as const, boxes: asBoxes(cited.boxes), focus: !chosenNote && !chosenFigure }] : []),
     ...pageNotes.flatMap((n) => {
       const onFigure = n.figureId ? figureOf(n.figureId)?.box : null;
-      const boxes = n.boxes?.length ? n.boxes : onFigure ? [onFigure] : [];
+      const boxes = asBoxes(n.boxes?.length ? n.boxes : onFigure ? [onFigure] : []);
       return boxes.length ? [{ id: n.id, kind: 'note' as const, boxes, focus: n.id === chosenNote, label: n.text }] : [];
     }),
-    ...(chosenFigureRow?.box ? [{ id: chosenFigureRow.id, kind: 'figure' as const, boxes: [chosenFigureRow.box], focus: !chosenNote, label: chosenFigureRow.label }] : []),
+    ...(chosenFigureRow?.box ? [{ id: chosenFigureRow.id, kind: 'figure' as const, boxes: asBoxes([chosenFigureRow.box]), focus: !chosenNote, label: chosenFigureRow.label }] : []),
   ];
   // The same, as ranges of the page's text.
   const textMarks: TextMark[] = [

@@ -68,3 +68,10 @@ test('a text is cut at its marks, the passage before a note', async () => {
   assert.deepEqual(piecesOf('abc', [{ start: 9, length: 2, kind: 'note', id: 'x' }]).map((p) => p.text), ['abc']);
   assert.deepEqual(piecesOf('', []), []);
 });
+
+test('boxes from the API become numbers, and broken ones are left out', async () => {
+  const { asBoxes } = await import('../src/areas/documents/rules.ts');
+  assert.deepEqual(asBoxes([{ x: '0.1', y: 0.2, width: '0.3', height: 0.04 }]), [{ x: 0.1, y: 0.2, width: 0.3, height: 0.04 }]);
+  assert.deepEqual(asBoxes([{ x: 'a', y: 0, width: 1, height: 1 }, { x: 0, y: 0, width: 0, height: 1 }]), []);
+  assert.deepEqual(asBoxes(null), []);
+});
