@@ -1,10 +1,12 @@
 import { useState, type FormEvent } from 'react';
-import { HStack, Input, SimpleGrid, Stack, Text } from '@chakra-ui/react';
+import { chakra, HStack, Input, SimpleGrid, Stack, Text } from '@chakra-ui/react';
+import { ExternalLink, Pencil, Trash2, Users } from 'lucide-react';
 import {
   AppLink,
   Button,
   DataTable,
   EMPTY_VALUE,
+  EmptyState,
   errorText,
   Field,
   InlineAlert,
@@ -12,19 +14,25 @@ import {
   notify,
   PageHeader,
   Panel,
+  RowMenu,
   SearchInput,
   SelectField,
   StatusPill,
   TranslatedInput,
+  useApiAction,
   useApiQuery,
   useAreaListSource,
   useAreaRequest,
   useCan,
   useListState,
+  useNavigate,
   type DataTableColumn,
   type ListSource,
+  type RowMenuEntry,
 } from '@abpjs/ui';
 import { fromNamesValue, splitList } from '@abpjs/ui/rules';
+import { GroupDialog, GroupKindPill, useDeleteGroup, type GroupEditing } from './GroupDialog';
+import { canDelete, canEdit } from './groupRules';
 import { useWrittenName } from './names';
 import { guardRoutes, type GuardRoutes } from './routes';
 import { useGuardNs } from './texts';
@@ -39,39 +47,87 @@ export interface GroupsScreenProps {
 }
 
 /**
- * The groups, a page at a time: local ones made here, synced ones from a directory, and those AbpGuard keeps itself
- * (everyone in a directory, an OU). Searched by name, filtered by directory and kind, sorted by name, kind or directory.
- * A site admin creates groups here: a group, or an organization customers join by their address's domain.
+ * The groups, a page at a time (the design canvas's board): local ones made here, synced ones from a directory, and
+ * those AbpGuard keeps itself (everyone in a directory, an OU). Searched by name, filtered by directory and kind, sorted
+ * by name, kind or directory. A site admin makes groups here, in the dialog with its preview; a group made here opens
+ * there for a quick edit, any other on its page. A row's menu edits it, opens its page for its members, or deletes it.
  */
 export function GroupsScreen({ routes = guardRoutes(), source }: GroupsScreenProps) {
   const t = useGuardNs('groups');
   const tc = useGuardNs('common');
   const written = useWrittenName();
   const can = useCan();
+  const navigate = useNavigate();
   const admin = can('guard.site.admin');
   const dirs = useApiQuery<DirectoryDto[]>('guard', '/directories');
   const served = useAreaListSource<GroupDto>('guard', '/groups/page');
   const list = useListState(source ?? served, { initial: { sort: { columnId: 'name', direction: 'asc' } } });
-  const [creating, setCreating] = useState(false);
+  const deleteGroup = useDeleteGroup();
+  const action = useApiAction();
+  const [editing, setEditing] = useState<GroupEditing | null>(null);
+  const filtered = !!list.query.search.trim() || Object.values(list.query.filters).some(Boolean);
+
+  function clearFilters() {
+    list.setSearch('');
+    list.setFilter('directoryId', null);
+    list.setFilter('kind', null);
+  }
+
+  async function remove(g: GroupDto) {
+    if (await deleteGroup({ id: g.id, name: written(g.name, g.names) }, action)) list.reload();
+  }
+
+  function menu(g: GroupDto): RowMenuEntry[] {
+    const editable = admin && canEdit(g);
+    return [
+      ...(editable ? [{ id: 'edit', label: t('edit'), icon: <Pencil />, onSelect: () => setEditing({ mode: 'edit', id: g.id, group: g }) }] : []),
+      // Members are added and removed on the group's page; one kept elsewhere is read there.
+      editable
+        ? { id: 'members', label: t('manageMembers'), icon: <Users />, onSelect: () => navigate(routes.group(g.id)) }
+        : { id: 'open', label: t('openPage'), icon: <ExternalLink />, onSelect: () => navigate(routes.group(g.id)) },
+      ...(admin && canDelete(g)
+        ? [
+            { separator: true as const },
+            { id: 'delete', label: tc('delete'), icon: <Trash2 />, danger: true, disabled: action.busy, onSelect: () => void remove(g) },
+          ]
+        : []),
+    ];
+  }
 
   const columns: DataTableColumn<GroupDto>[] = [
     {
       id: 'name',
       header: tc('name'),
       sortValue: (g) => g.name,
-      cell: (g) => (
-        <AppLink href={routes.group(g.id)} fontWeight="medium">
-          {written(g.name, g.names)}
-        </AppLink>
-      ),
+      // Every name looks the same: one made here opens the quick edit, any other its page.
+      cell: (g) =>
+        admin && canEdit(g) ? (
+          <chakra.button
+            type="button"
+            fontWeight="semibold"
+            textAlign="start"
+            color="fg"
+            borderRadius="l1"
+            focusVisibleRing="outside"
+            _hover={{ textDecoration: 'underline' }}
+            onClick={() => setEditing({ mode: 'edit', id: g.id, group: g })}
+          >
+            {written(g.name, g.names)}
+          </chakra.button>
+        ) : (
+          <AppLink href={routes.group(g.id)} fontWeight="semibold" color="fg">
+            {written(g.name, g.names)}
+          </AppLink>
+        ),
     },
-    { id: 'kind', header: t('kind'), sortValue: (g) => g.kind, cell: (g) => <StatusPill dot={false}>{t(`kinds.${g.kind}`)}</StatusPill>, skeleton: 'pill' },
+    { id: 'kind', header: t('kind'), sortValue: (g) => g.kind, cell: (g) => <GroupKindPill kind={g.kind} />, skeleton: 'pill' },
     {
       id: 'description',
       header: tc('description'),
+      // One line, the whole of it in its title, so the row's menu stays in view; its own direction (an English one in Arabic).
       cell: (g) =>
         g.description ? (
-          <Text as="span" color="fg.muted">
+          <Text as="span" display="block" maxW="14rem" truncate color="fg.muted" dir="auto" title={g.description}>
             {g.description}
           </Text>
         ) : (
@@ -87,6 +143,16 @@ export function GroupsScreen({ routes = guardRoutes(), source }: GroupsScreenPro
     },
     { id: 'members', header: t('directMembers'), numeric: true, cell: (g) => num(g.directMemberCount) },
     { id: 'memberGroups', header: t('memberGroups'), numeric: true, cell: (g) => num(g.memberGroupCount) },
+    {
+      id: 'actions',
+      header: (
+        <Text as="span" srOnly>
+          {tc('actions')}
+        </Text>
+      ),
+      align: 'end',
+      cell: (g) => <RowMenu label={t('menuLabel', { name: written(g.name, g.names) })} items={menu(g)} />,
+    },
   ];
 
   return (
@@ -95,57 +161,78 @@ export function GroupsScreen({ routes = guardRoutes(), source }: GroupsScreenPro
         title={t('title')}
         description={t('subtitle')}
         actions={
-          !creating &&
           admin && (
-            <Button variant="primary" onClick={() => setCreating(true)}>
-              {t('create')}
+            <Button variant="primary" onClick={() => setEditing({ mode: 'create' })}>
+              {t('add')}
             </Button>
           )
         }
       />
-      <Stack gap="section">
-        {creating && (
-          <CreateGroupPanel
-            directories={dirs.data ?? []}
-            onCancel={() => setCreating(false)}
-            onDone={(created) => {
-              setCreating(false);
-              notify.success(t('created', { name: created.name }));
-              list.reload();
-            }}
+      <Stack gap="field">
+        <InlineAlert tone="danger">{action.error}</InlineAlert>
+        <HStack gap="2" wrap="wrap">
+          <SearchInput
+            size="sm"
+            maxW="sm"
+            value={list.query.search}
+            onChange={(e) => list.setSearch(e.target.value)}
+            placeholder={t('searchPlaceholder')}
+            aria-label={t('searchPlaceholder')}
           />
-        )}
-        <Stack gap="field">
-          <HStack gap="2" wrap="wrap">
-            <SearchInput
-              size="sm"
-              maxW="sm"
-              value={list.query.search}
-              onChange={(e) => list.setSearch(e.target.value)}
-              placeholder={t('searchPlaceholder')}
-              aria-label={t('searchPlaceholder')}
-            />
-            <SelectField
-              size="sm"
-              maxW="14rem"
-              aria-label={tc('directory')}
-              value={list.query.filters.directoryId ?? ''}
-              onChange={(e) => list.setFilter('directoryId', e.target.value || null)}
-              options={[{ value: '', label: t('allDirectories') }, ...(dirs.data ?? []).map((d) => ({ value: d.id, label: d.name }))]}
-            />
-            <SelectField
-              size="sm"
-              maxW="14rem"
-              aria-label={t('kind')}
-              value={list.query.filters.kind ?? ''}
-              onChange={(e) => list.setFilter('kind', e.target.value || null)}
-              options={[{ value: '', label: t('kind') }, ...KINDS.map((k) => ({ value: k, label: t(`kinds.${k}`) }))]}
-            />
-          </HStack>
-          <DataTable aria-label={t('title')} columns={columns} getRowId={(g) => g.id} empty={t('empty')} {...list.table} />
-          <ListFooter list={list} />
-        </Stack>
+          <SelectField
+            size="sm"
+            width="14rem"
+            aria-label={tc('directory')}
+            value={list.query.filters.directoryId ?? ''}
+            onChange={(e) => list.setFilter('directoryId', e.target.value || null)}
+            options={[{ value: '', label: t('allDirectories') }, ...(dirs.data ?? []).map((d) => ({ value: d.id, label: d.name }))]}
+          />
+          <SelectField
+            size="sm"
+            width="14rem"
+            aria-label={t('kind')}
+            value={list.query.filters.kind ?? ''}
+            onChange={(e) => list.setFilter('kind', e.target.value || null)}
+            options={[{ value: '', label: t('kind') }, ...KINDS.map((k) => ({ value: k, label: t(`kinds.${k}`) }))]}
+          />
+        </HStack>
+        <Panel flush>
+          <DataTable
+            aria-label={t('title')}
+            columns={columns}
+            getRowId={(g) => g.id}
+            empty={
+              filtered ? (
+                <EmptyState
+                  kind="no-filter-match"
+                  title={t('noMatchTitle')}
+                  description={t('noMatchText')}
+                  secondaryAction={<Button onClick={clearFilters}>{t('clearFilters')}</Button>}
+                />
+              ) : (
+                t('empty')
+              )
+            }
+            {...list.table}
+          />
+        </Panel>
+        <ListFooter list={list} />
       </Stack>
+
+      <GroupDialog
+        editing={editing}
+        routes={routes}
+        onClose={() => setEditing(null)}
+        onSaved={(saved, created) => {
+          setEditing(null);
+          notify.success(t(created ? 'created' : 'saved', { name: written(saved.name, saved.names) }));
+          list.reload();
+        }}
+        onDeleted={() => {
+          setEditing(null);
+          list.reload();
+        }}
+      />
     </>
   );
 }
@@ -153,6 +240,9 @@ export function GroupsScreen({ routes = guardRoutes(), source }: GroupsScreenPro
 /**
  * Creating a group: its name by language, a description, the directory it's in (the internal one by default), and its
  * kind; an organization takes the email domains whose people join it. For a host's own groups page too.
+ *
+ * @deprecated `GroupDialog` makes groups (and edits them) in the dialog with its preview; this panel goes in a later
+ * release.
  */
 export function CreateGroupPanel({ directories, onDone, onCancel }: { directories: DirectoryDto[]; onDone: (created: GroupDto) => void; onCancel: () => void }) {
   const t = useGuardNs('groups');

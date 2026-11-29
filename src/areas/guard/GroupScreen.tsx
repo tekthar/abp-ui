@@ -27,6 +27,7 @@ import {
   type DataTableColumn,
 } from '@abpjs/ui';
 import { fromNamesValue, splitList, toNamesValue } from '@abpjs/ui/rules';
+import { GroupKindPill } from './GroupDialog';
 import { GroupTree } from './GroupTree';
 import { GroupTwoFactorPanel } from './GroupTwoFactorPanel';
 import { useWrittenName } from './names';
@@ -188,7 +189,7 @@ export function GroupScreen({ id, routes = guardRoutes() }: GroupScreenProps) {
             <Text as="span">
               <TextSlot width={10}>{group?.directoryName}</TextSlot>
             </Text>
-            <StatusPill dot={false}>{group && tg(`kinds.${group.kind}`)}</StatusPill>
+            {group ? <GroupKindPill kind={group.kind} /> : <StatusPill dot={false} />}
             {!group ? <StatusPill /> : group.isLocal ? <StatusPill tone="accent">{tg('local')}</StatusPill> : <StatusPill tone="info">{tg('synced')}</StatusPill>}
             {!group ? <StatusPill /> : group.writable ? <StatusPill tone="success">{t('writable')}</StatusPill> : <StatusPill>{tg('readOnly')}</StatusPill>}
             {group && group.twoFactor && group.twoFactor !== 'off' && (

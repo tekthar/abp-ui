@@ -13,6 +13,8 @@ export { DirectoryScreen } from './DirectoryScreen';
 export { DuplicatesPanel } from './DuplicatesPanel';
 export { GroupScreen, isSystemGroup, type GroupScreenProps } from './GroupScreen';
 export { CreateGroupPanel, GroupsScreen, type GroupsScreenProps } from './GroupsScreen';
+export { GroupDialog, GroupKindPill, useDeleteGroup, type GroupDialogProps, type GroupEditing } from './GroupDialog';
+export { canDelete as canDeleteGroup, canEdit as canEditGroup, isSystemGroupId, SYSTEM_GROUP_IDS, type GroupShape } from './groupRules';
 export { GroupTree, type GroupTreeProps } from './GroupTree';
 export { GroupTwoFactorPanel, TWO_FACTOR_MODES } from './GroupTwoFactorPanel';
 export { CountList, MergesPanel, useCountLabel, usePartLabel, type MergesPanelProps } from './MergeParts';

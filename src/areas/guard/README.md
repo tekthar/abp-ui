@@ -74,7 +74,7 @@ English words unless `titles` gives the host's.
 | `AccountsScreen` | `routes`, `source` | the accounts, searched, filtered by status, sorted, a page at a time; creating an internal account; `DuplicatesPanel` |
 | `AccountScreen` | `id`, `routes` | an account: name, addresses, second factor, identities, groups, merges; lock, unlock, merge |
 | `MergeScreen` | `id`, `into`, `routes` | merging an account into another: what moves first, then the merge |
-| `GroupsScreen` | `routes`, `source` | the groups, searched, filtered by directory and kind; creating a group or an organization |
+| `GroupsScreen` | `routes`, `source` | the groups, searched, filtered by directory and kind; a group or an organization made, and one made here quick-edited, in `GroupDialog`; each row's menu |
 | `GroupScreen` | `id`, `routes` | a group: names, members, parents, nested groups (`GroupTree`), second factor, organization, everyone in it |
 | `DirectoriesScreen` | `routes` | the directories in order: adding, reordering, syncing |
 | `DirectoryScreen` | `id`, `routes` | a directory: its settings, a connection test and a test sign-in, syncs |
@@ -92,8 +92,12 @@ A person's own, for the host's page about them:
 
 The panels the pages are made of are exported too, for a host's own pages: `AccountEmailsPanel` (`base` is `/accounts/{id}`
 for an admin or `/me` for the person), `AccountNameEditor`, `AccountSecondFactorPanel`, `MergesPanel`, `GroupTree`,
-`GroupTwoFactorPanel`, `DirectoryForm`, and the create forms `CreateAccountPanel` and `CreateGroupPanel` (for a host that
-keeps its own lists, such as one with saved views).
+`GroupTwoFactorPanel`, `DirectoryForm`, and the create form `CreateAccountPanel` (for a host that keeps its own lists,
+such as one with saved views). Such a host makes and quick-edits groups with `GroupDialog` (`editing` is
+`{ mode: 'create' }` or `{ mode: 'edit', id, group? }`: by its id, it loads the group), and its rows use `GroupKindPill`,
+`useDeleteGroup` (the confirm, then the delete, in the caller's action), `canEditGroup` and `canDeleteGroup` (a row's
+`{ id, isLocal, kind }` is enough: AbpGuard's own groups are known by `isSystemGroupId`). `CreateGroupPanel` is
+deprecated.
 
 ## Exports
 

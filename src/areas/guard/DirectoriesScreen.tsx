@@ -183,7 +183,7 @@ export function DirectoriesScreen({ routes = guardRoutes() }: { routes?: GuardRo
       header: tc('name'),
       cell: (d) => (
         <Stack gap="1" align="flex-start">
-          <chakra.button type="button" fontWeight="semibold" textAlign="start" color="fg" _hover={{ textDecoration: 'underline' }}
+          <chakra.button type="button" fontWeight="semibold" textAlign="start" color="fg" borderRadius="l1" focusVisibleRing="outside" _hover={{ textDecoration: 'underline' }}
             disabled={!typesReady} onClick={() => open({ mode: 'edit', dir: d })}>
             {d.name}
           </chakra.button>

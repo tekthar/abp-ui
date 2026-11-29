@@ -7,6 +7,15 @@
 - `SelectField` is disabled by its `Field`'s `disabled` too (Chakra's select took the field's unset `disabled` over
   its own), and its layout props (`maxW`, `minW`, `flex`, `alignSelf` and the like) size the whole control, the chevron
   with the select, not only the select inside.
+- guard › Groups, the design canvas's board (UI round 10's People boards): `GroupDialog` makes a group (its name by
+  language, Group or Organization, a description, an organization's email domains; groups are made in the internal
+  directory) and quick-edits one made here, by its id or the list's `GroupDto`, with the group as it will be beside the
+  fields; the edit links to the group's page for its members and deletes it unless it's AbpGuard's own. `GroupsScreen`
+  opens it from New group and a name, and each row has a menu (edit, manage members or open its page, delete); a
+  description is one line in its own direction, and nothing matching says so with Clear filters. For a host's own list:
+  `GroupKindPill` (the kinds' tones), `useDeleteGroup` (the confirm and the delete), `canEditGroup`, `canDeleteGroup`
+  and `isSystemGroupId` (AbpGuard's admins and users groups by their fixed ids). `CreateGroupPanel` is deprecated.
+- guard › Directories: a directory's name shows its focus ring.
 
 ## 0.2.0-next.46
 
