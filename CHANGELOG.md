@@ -1,6 +1,8 @@
 # Changelog
 
-## Unreleased
+## 0.2.0-next.47
+
+A prerelease under npm's `next` tag.
 
 - The documents viewer's Word notice says what AbpDocuments 0.12.0 does: a Word file has the pages Word last laid out,
   and one saved by another program a page at each page break.
@@ -16,6 +18,8 @@
   `GroupKindPill` (the kinds' tones), `useDeleteGroup` (the confirm and the delete), `canEditGroup`, `canDeleteGroup`
   and `isSystemGroupId` (AbpGuard's admins and users groups by their fixed ids). `CreateGroupPanel` is deprecated.
 - guard › Directories: a directory's name shows its focus ring.
+- The documents viewer opens an uploaded PDF with pdf.js's `isEvalSupported` off and pictures in it capped at 40M
+  pixels.
 
 ## 0.2.0-next.46
 
