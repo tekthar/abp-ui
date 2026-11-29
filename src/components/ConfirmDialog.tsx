@@ -23,6 +23,12 @@ export interface ConfirmDialogProps extends ConfirmOptions {
   onConfirm: () => void | Promise<void>;
   /** Shows a spinner on the confirm button while the action runs. */
   busy?: boolean;
+  /**
+   * More in the body, after the description and before `typeToConfirm`: a host's options for the act (a checkbox, a
+   * `HostSlot`). Out of the description's paragraph, so it may hold fields. Only here, drawn where the dialog is: the
+   * dialog `useConfirm()` opens renders at its provider, above a host's slots.
+   */
+  children?: ReactNode;
 }
 
 /** An alert dialog asking the user to confirm an action. Focus starts on Cancel. */
@@ -37,6 +43,7 @@ export function ConfirmDialog({
   cancelLabel,
   danger,
   typeToConfirm,
+  children,
 }: ConfirmDialogProps) {
   const labels = useAbpLabels();
   const cancelRef = useRef<HTMLButtonElement>(null);
@@ -66,10 +73,11 @@ export function ConfirmDialog({
             <Dialog.Header>
               <Dialog.Title>{title}</Dialog.Title>
             </Dialog.Header>
-            {(description != null || typeToConfirm != null) && (
+            {(description != null || children != null || typeToConfirm != null) && (
               <Dialog.Body>
                 <Stack gap="3">
                   {description != null && <Dialog.Description>{description}</Dialog.Description>}
+                  {children}
                   {typeToConfirm != null && (
                     <Stack gap="1.5">
                       <chakra.label htmlFor={typedId} textStyle="sm" fontWeight="medium">
