@@ -81,9 +81,10 @@ export function PersonAgentChatsAction({ accountId, name }: { accountId: string;
 /**
  * In a dialog that deactivates or deletes an account (the slots `guard.account.deactivate.options` and
  * `guard.account.delete.options`): "Also delete their chats with agents". Ticked, it joins the dialog's save, which runs
- * it only after the account was deactivated or deleted; a failure shows in the dialog.
+ * it only once the account is deactivated or deleted; the dialog says a failure apart, the act staying done. Nothing for
+ * a service account (`isService`), which chats with no one.
  */
-export function ForgetChatsOption({ accountId, register }: { accountId: string; register: RegisterSlotSave }) {
+export function ForgetChatsOption({ accountId, isService, register }: { accountId: string; isService?: boolean; register: RegisterSlotSave }) {
   const t = useAgentTexts();
   const request = useAreaRequest('agent');
   const tell = useTellDeleted();
@@ -94,5 +95,6 @@ export function ForgetChatsOption({ accountId, register }: { accountId: string; 
       tell(await request<AgentChatsDeleted>(`/people/${encodeURIComponent(accountId)}/chats`, { method: 'DELETE' }));
     });
   }, [checked, accountId, register, request, tell]);
+  if (isService) return null;
   return <CheckboxField label={t('chats.alsoDeleteTheirs')} checked={checked} onCheckedChange={setChecked} data-testid="agent-chats-also-delete" />;
 }

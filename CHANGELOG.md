@@ -1,5 +1,10 @@
 # Changelog
 
+## Unreleased
+
+- agent: `ForgetChatsOption` takes `isService` and shows nothing for a service account, which chats with no one (the
+  slots guard.account.deactivate.options and guard.account.delete.options may carry it).
+
 ## 0.2.0-next.48
 
 A prerelease under npm's `next` tag.

@@ -62,7 +62,7 @@ the site's agents. That default title is English: a host passes `title` (and `ab
   as a whole, and "Allow an agent" to give some ahead of time (or an agent's, with `agentId`, one row per person).
   Deleting all of someone's chats (0.9.0): `MyAgentChatsPanel` (a person's own, for their privacy page),
   `PersonAgentChatsAction` (`accountId`, `name`; a site admin, on someone's account page) and `ForgetChatsOption`
-  (`accountId`, `register`; for the slots `guard.account.deactivate.options` and `guard.account.delete.options`). `AgentSelect` (`scope`): an
+  (`accountId`, `register`, `isService` to hide it for a service account; for the slots `guard.account.deactivate.options` and `guard.account.delete.options`). `AgentSelect` (`scope`): an
   agent picked by key, for a workflow step or a rule. `AgentBadge`: marks an agent's account where people are named.
 
 ## Exports
