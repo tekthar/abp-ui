@@ -1,5 +1,10 @@
 # Changelog
 
+## Unreleased
+
+- The documents viewer's Word notice says what AbpDocuments 0.12.0 does: a Word file has the pages Word last laid out,
+  and one saved by another program a page at each page break.
+
 ## 0.2.0-next.46
 
 A prerelease under npm's `next` tag.

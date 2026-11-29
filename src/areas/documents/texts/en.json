@@ -86,7 +86,7 @@
   "viewer.original": "The file",
   "viewer.fromImage": "Read from the page's image by a model: it may differ from what's written.",
   "viewer.noPreview": "A {kind} file isn't shown here: download it to see it as written.",
-  "viewer.wordPages": "A Word file's pages are its page breaks, and may differ from the pages Word shows.",
+  "viewer.wordPages": "A Word file has the pages Word last laid out; one saved by another program has a page at each page break.",
   "viewer.emptyPage": "There's no text on this page.",
   "viewer.notReady": "This document isn't read yet ({status}): its pages come once it is.",
   "viewer.notFound": "There's no such document, or you may not read it.",
