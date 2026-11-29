@@ -1,6 +1,8 @@
 # Changelog
 
-## Unreleased
+## 0.2.0-next.48
+
+A prerelease under npm's `next` tag.
 
 - `ConfirmDialog` takes `children`, drawn in the body after the description and before `typeToConfirm`: a host's
   options for the act (a checkbox, a `HostSlot`) under the host, out of the description's paragraph. `useConfirm()`'s
