@@ -4,6 +4,8 @@
 
 - agent: `ForgetChatsOption` takes `isService` and shows nothing for a service account, which chats with no one (the
   slots guard.account.deactivate.options and guard.account.delete.options may carry it).
+- guard › Accounts: the options slots carry `isService` (so an option can hide itself for a service account), and the
+  confirm runs the host's options before it closes, busy meanwhile, so an option's save is still registered when it runs.
 
 ## 0.2.0-next.48
 

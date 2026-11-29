@@ -54,6 +54,8 @@ export interface AccountRef {
   username: string;
   displayName?: string | null;
   displayNames?: Record<string, string> | null;
+  /** A service account (an agent's, say): the host's options may hide themselves for it. */
+  isService?: boolean;
 }
 
 /**
@@ -103,17 +105,26 @@ export function AccountConfirm({ confirming, onClose, onDone, action }: AccountC
 
   const name = shown ? written(shown.account.displayName || shown.account.username, shown.account.displayNames) : '';
 
+  // The act is done and the host's options are running: the confirm stays, busy, so it isn't asked twice.
+  const [finishing, setFinishing] = useState(false);
+
   async function confirm() {
-    if (!confirming) return;
+    if (!confirming || finishing) return;
     const { kind, account } = confirming;
     const done = await action.run(async () => {
       await request(kind === 'delete' ? `/accounts/${account.id}` : `/accounts/${account.id}/deactivate`, { method: kind === 'delete' ? 'DELETE' : 'POST' });
       return true;
     });
+    // Done: the host's options run after, while the confirm (and so each option's registered save) is still there; their
+    // failure is said on its own, so nobody repeats the act.
+    let failed: string | null = null;
+    if (done) {
+      setFinishing(true);
+      failed = await optionsFailed(saves);
+      setFinishing(false);
+    }
     onClose();
     if (!done) return;
-    // Done: the host's options run after, and their failure is said on its own, so nobody repeats the act.
-    const failed = await optionsFailed(saves);
     onDone(confirming);
     if (failed) notify.error(t(kind === 'delete' ? 'deletedOptionsFailed' : 'deactivatedOptionsFailed', { username: account.username }), failed);
   }
@@ -122,16 +133,16 @@ export function AccountConfirm({ confirming, onClose, onDone, action }: AccountC
     <ConfirmDialog
       open={confirming !== null}
       onOpenChange={(o) => {
-        if (!o) onClose();
+        if (!o && !finishing) onClose();
       }}
       onConfirm={confirm}
-      busy={action.busy}
+      busy={action.busy || finishing}
       danger
       title={shown?.kind === 'delete' ? t('deleteTitle', { name }) : t('deactivateTitle', { name })}
       description={shown?.kind === 'delete' ? t('deleteDescription') : t('deactivateDescription')}
       confirmLabel={shown?.kind === 'delete' ? t('delete') : t('deactivate')}
     >
-      {shown && <HostSlot key={opening} name={`guard.account.${shown.kind}.options`} context={{ accountId: shown.account.id, register: saves.register }} />}
+      {shown && <HostSlot key={opening} name={`guard.account.${shown.kind}.options`} context={{ accountId: shown.account.id, isService: shown.account.isService ?? false, register: saves.register }} />}
     </ConfirmDialog>
   );
 }
@@ -374,7 +385,7 @@ export function AccountDialog({ editing, onClose, onSaved, onDeleted, routes = g
               </Field>
               {/* The host's options for a deactivation (deleting their chats with agents, say): run once it's done. */}
               {account && change === 'deactivate' && (
-                <HostSlot key={opening} name="guard.account.deactivate.options" context={{ accountId: account.id, register: saves.register }} />
+                <HostSlot key={opening} name="guard.account.deactivate.options" context={{ accountId: account.id, isService: account.isService, register: saves.register }} />
               )}
               {actions.includes('resetPassword') && (
                 <ActionRow label={tc('password')} note={t('resetNote')} button={t('resetPassword')} busy={dialog.busy} onClick={() => void send('password-reset')} />
