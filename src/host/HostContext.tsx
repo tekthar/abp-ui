@@ -66,6 +66,19 @@ export interface AbpHost {
   stepUpDialog?: boolean;
   /** What the host draws in a screen's named places (`guard.account.panels`, `guard.directory.panel`). */
   slots?: Record<string, ComponentType<Record<string, unknown>>>;
+  /**
+   * pdf.js, for a PDF the documents viewer draws itself: the host's own `import('pdfjs-dist')`, so a host without it still
+   * builds (the viewer then shows the browser's own PDF viewer). Its worker: `workerSrc` (an address the host serves it
+   * at), else `loadWorker` (the worker's module, run on the page: slower, no setup).
+   */
+  pdf?: HostPdf;
+}
+
+/** pdf.js as the host gives it (`AbpHost.pdf`). */
+export interface HostPdf {
+  load: () => Promise<unknown>;
+  workerSrc?: string;
+  loadWorker?: () => Promise<unknown>;
 }
 
 const HostContext = createContext<AbpHost | null>(null);

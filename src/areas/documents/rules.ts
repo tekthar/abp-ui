@@ -57,3 +57,97 @@ export function shownType(kind: string): string | null {
       return null;
   }
 }
+
+/** A rectangle on a page: 0 to 1 from its top left, as the page is shown (pdf.js's viewport). */
+export interface PageBox {
+  x: number;
+  y: number;
+  width: number;
+  height: number;
+}
+
+const clamp01 = (v: number) => Math.min(1, Math.max(0, v));
+
+/**
+ * A selection's rectangles (client rects) as boxes on the page shown in `frame`: each clipped to the page, those of no
+ * size dropped, rounded to four places, at most `max` (the server keeps 64).
+ */
+export function boxesOf(rects: Iterable<{ left: number; top: number; width: number; height: number }>, frame: { left: number; top: number; width: number; height: number }, max = 64): PageBox[] {
+  if (frame.width <= 0 || frame.height <= 0) return [];
+  const round = (v: number) => Math.round(v * 10_000) / 10_000;
+  const out: PageBox[] = [];
+  for (const r of rects) {
+    const x0 = clamp01((r.left - frame.left) / frame.width);
+    const y0 = clamp01((r.top - frame.top) / frame.height);
+    const x1 = clamp01((r.left + r.width - frame.left) / frame.width);
+    const y1 = clamp01((r.top + r.height - frame.top) / frame.height);
+    if (x1 - x0 <= 0.0005 || y1 - y0 <= 0.0005) continue;
+    out.push({ x: round(x0), y: round(y0), width: round(x1 - x0), height: round(y1 - y0) });
+    if (out.length >= max) break;
+  }
+  return out;
+}
+
+/**
+ * Where a quote is in a page's text, comparing with runs of white space as one space (a PDF's text layer breaks lines
+ * where the text has spaces, and the other way round): its start and length in the text, or null when it isn't there.
+ */
+export function findQuote(text: string, quote: string): { start: number; length: number } | null {
+  const wanted = quote.replace(/\s+/g, ' ').trim();
+  if (!wanted) return null;
+  // The text collapsed, with where each of its characters came from.
+  let collapsed = '';
+  const from: number[] = [];
+  let space = false;
+  for (let i = 0; i < text.length; i++) {
+    if (/\s/.test(text[i])) {
+      if (!space && collapsed.length > 0) {
+        collapsed += ' ';
+        from.push(i);
+      }
+      space = true;
+    } else {
+      collapsed += text[i];
+      from.push(i);
+      space = false;
+    }
+  }
+  const at = collapsed.indexOf(wanted);
+  if (at < 0) return null;
+  const start = from[at];
+  const end = from[at + wanted.length - 1] + 1;
+  return { start, length: end - start };
+}
+
+/** A range of a page's text to mark: the cited passage, or a note's. */
+export interface TextMark {
+  start: number;
+  length: number;
+  kind: 'passage' | 'note';
+  id: string;
+}
+
+/**
+ * A text cut into pieces at the marks' edges, each piece with its place in the text and the marks over it (a passage
+ * first), so a text view can draw them and a selection in it can be read back as a range.
+ */
+export function piecesOf(text: string, marks: readonly TextMark[]): { start: number; text: string; marks: TextMark[] }[] {
+  const valid = marks.filter((m) => m.length > 0 && m.start >= 0 && m.start < text.length);
+  const cuts = new Set<number>([0, text.length]);
+  for (const m of valid) {
+    cuts.add(m.start);
+    cuts.add(Math.min(text.length, m.start + m.length));
+  }
+  const at = [...cuts].sort((a, b) => a - b);
+  const out: { start: number; text: string; marks: TextMark[] }[] = [];
+  for (let i = 0; i < at.length - 1; i++) {
+    const [a, b] = [at[i], at[i + 1]];
+    if (b <= a) continue;
+    const over = valid.filter((m) => m.start <= a && m.start + m.length >= b).sort((x, y) => (x.kind === y.kind ? 0 : x.kind === 'passage' ? -1 : 1));
+    out.push({ start: a, text: text.slice(a, b), marks: over });
+  }
+  return out;
+}
+
+/** A figure's kinds as the server names them; anything else reads as other. */
+export const FIGURE_KINDS: readonly string[] = ['chart', 'table', 'diagram', 'photo', 'map', 'other'];

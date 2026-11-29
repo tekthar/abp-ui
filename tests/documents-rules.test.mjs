@@ -38,3 +38,33 @@ test('a fetched file is shown as its kind, never as what the response said', () 
   assert.equal(shownType('webp'), 'image/webp');
   assert.equal(shownType('docx'), null);
 });
+
+test('a selection becomes boxes on the page: clipped, empty ones dropped, at most 64', async () => {
+  const { boxesOf } = await import('../src/areas/documents/rules.ts');
+  const frame = { left: 100, top: 50, width: 200, height: 400 };
+  assert.deepEqual(boxesOf([{ left: 120, top: 90, width: 100, height: 20 }], frame), [{ x: 0.1, y: 0.1, width: 0.5, height: 0.05 }]);
+  assert.deepEqual(boxesOf([{ left: 50, top: 40, width: 100, height: 20 }], frame), [{ x: 0, y: 0, width: 0.25, height: 0.025 }]);
+  assert.deepEqual(boxesOf([{ left: 120, top: 90, width: 0, height: 20 }], frame), []);
+  assert.equal(boxesOf(Array.from({ length: 70 }, () => ({ left: 120, top: 90, width: 10, height: 10 })), frame).length, 64);
+  assert.deepEqual(boxesOf([{ left: 1, top: 1, width: 1, height: 1 }], { left: 0, top: 0, width: 0, height: 0 }), []);
+});
+
+test('a quote is found in the page text with white space taken as one space', async () => {
+  const { findQuote } = await import('../src/areas/documents/rules.ts');
+  const text = 'The fee is\n  due within 30\tdays of the invoice.';
+  const r = findQuote(text, 'due within 30 days');
+  assert.deepEqual(r, { start: 13, length: 18 });
+  assert.equal(text.slice(r.start, r.start + r.length), 'due within 30\tdays');
+  assert.deepEqual(findQuote(text, '  The fee  is due '), { start: 0, length: 16 });
+  assert.equal(findQuote(text, 'not there'), null);
+  assert.equal(findQuote(text, '   '), null);
+  assert.deepEqual(findQuote('يستحق الرسم خلال ٣٠ يومًا', 'الرسم خلال'), { start: 6, length: 10 });
+});
+
+test('a text is cut at its marks, the passage before a note', async () => {
+  const { piecesOf } = await import('../src/areas/documents/rules.ts');
+  const pieces = piecesOf('abcdefghij', [{ start: 2, length: 4, kind: 'note', id: 'n' }, { start: 4, length: 4, kind: 'passage', id: 'p' }]);
+  assert.deepEqual(pieces.map((p) => [p.start, p.text, p.marks.map((m) => m.id).join('+')]), [[0, 'ab', ''], [2, 'cd', 'n'], [4, 'ef', 'p+n'], [6, 'gh', 'p'], [8, 'ij', '']]);
+  assert.deepEqual(piecesOf('abc', [{ start: 9, length: 2, kind: 'note', id: 'x' }]).map((p) => p.text), ['abc']);
+  assert.deepEqual(piecesOf('', []), []);
+});

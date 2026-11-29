@@ -141,6 +141,7 @@ export {
   type AbpHost,
   type ApiQuery,
   type HostLanguage,
+  type HostPdf,
   type NameSuggestion,
   type HostScope,
 } from './host/HostContext';

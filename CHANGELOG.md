@@ -1,5 +1,16 @@
 # Changelog
 
+## 0.2.0-next.45
+
+A prerelease under npm's `next` tag.
+
+- The documents viewer's second round, on AbpDocuments 0.12.0: a PDF drawn by the viewer with the host's pdf.js (the
+  page on a canvas, its text layer selectable, the cited passage's boxes marked and scrolled to; the browser's own
+  viewer without pdf.js), `passage` and `figure` props from the host's address, the passage's exact range marked in the
+  text, a figures panel ("Described by a model", the text inside, why one isn't described) and notes on a selection or
+  a figure (edit and delete when the note allows). en and ar, right to left.
+- `AbpHost.pdf` (`load`, `workerSrc`, `loadWorker`): the host's pdf.js; the package doesn't depend on it.
+
 ## 0.2.0-next.44
 
 A prerelease under npm's `next` tag.
