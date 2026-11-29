@@ -20,7 +20,7 @@ export interface PdfDocument {
   destroy(): Promise<void>;
 }
 interface PdfJs {
-  getDocument(source: { data: Uint8Array }): { promise: Promise<PdfDocument>; destroy(): Promise<void> };
+  getDocument(source: { data: Uint8Array; isEvalSupported?: boolean; maxImageSize?: number }): { promise: Promise<PdfDocument>; destroy(): Promise<void> };
   GlobalWorkerOptions: { workerSrc: string };
   TextLayer: new (options: { textContentSource: ReadableStream; container: HTMLElement; viewport: PdfViewport }) => { render(): Promise<void>; cancel(): void };
 }
@@ -65,8 +65,9 @@ export function usePdfDocument(bytes: Uint8Array | null): PdfDocument | null | u
         return;
       }
       try {
-        // pdf.js takes the bytes over, so it gets a copy.
-        opened = await js.getDocument({ data: bytes.slice() }).promise;
+        // pdf.js takes the bytes over, so it gets a copy. The file is someone's upload: its fonts never compile to code
+        // (isEvalSupported), and a picture past the server's MaxImagePixels isn't drawn.
+        opened = await js.getDocument({ data: bytes.slice(), isEvalSupported: false, maxImageSize: 40_000_000 }).promise;
         if (stopped) void opened.destroy();
         else setDoc(opened);
       } catch {
