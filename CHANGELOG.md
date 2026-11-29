@@ -4,6 +4,9 @@
 
 - The documents viewer's Word notice says what AbpDocuments 0.12.0 does: a Word file has the pages Word last laid out,
   and one saved by another program a page at each page break.
+- `SelectField` is disabled by its `Field`'s `disabled` too (Chakra's select took the field's unset `disabled` over
+  its own), and its layout props (`maxW`, `minW`, `flex`, `alignSelf` and the like) size the whole control, the chevron
+  with the select, not only the select inside.
 
 ## 0.2.0-next.46
 

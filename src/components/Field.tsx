@@ -1,5 +1,5 @@
 import { forwardRef, type ReactNode } from 'react';
-import { chakra, Checkbox, Field as ChakraField, NativeSelect, Switch } from '@chakra-ui/react';
+import { chakra, Checkbox, Field as ChakraField, NativeSelect, Switch, useFieldContext } from '@chakra-ui/react';
 import { useLoading } from '../skeleton/loading';
 import { ghostCss } from '../skeleton/bones';
 
@@ -66,15 +66,23 @@ export interface SelectFieldProps extends Omit<NativeSelect.FieldProps, 'childre
   loading?: boolean;
 }
 
-/** A native <select>: fast, accessible and correct on every platform. */
+/**
+ * A native <select>: fast, accessible and correct on every platform. Its width and the other layout props size the
+ * whole control (the select and its chevron), and it's disabled by its own `disabled` or its `Field`'s.
+ */
 export const SelectField = forwardRef<HTMLSelectElement, SelectFieldProps>(function SelectField(
-  { options, size = 'md', width, disabled, loading: own, ...rest },
+  { options, size = 'md', width, disabled, loading: own, w, maxW, minW, maxWidth, minWidth, flex, flexGrow, flexShrink, flexBasis, alignSelf, ...rest },
   ref,
 ) {
   const loading = useLoading(own);
+  const field = useFieldContext();
+  // Chakra's root takes a Field's `disabled` (false when unset) over the select's own, so both are given to the select.
+  const off = Boolean(disabled || field?.disabled);
+  const layout = { w, maxW, minW, maxWidth, minWidth, flex, flexGrow, flexShrink, flexBasis, alignSelf };
   return (
-    <NativeSelect.Root size={size} width={width} disabled={disabled} borderRadius="l2" aria-hidden={loading || undefined} css={loading ? ghostCss : undefined}>
-      <NativeSelect.Field ref={ref} {...rest}>
+    <NativeSelect.Root size={size} width={width} {...layout} disabled={off} borderRadius="l2" aria-hidden={loading || undefined} css={loading ? ghostCss : undefined}>
+      {/* Its types leave out `disabled`, which the select (Ark's Field.Select) takes over the field's. */}
+      <NativeSelect.Field ref={ref} {...rest} {...({ disabled: off } as object)}>
         {options.map((o) => (
           <option key={o.value} value={o.value} disabled={o.disabled}>
             {o.label}
