@@ -50,6 +50,8 @@ the foundation's step-up dialog).
 |---|---|---|
 | `guard.account.actions` | `{ account, detail, reload }` | the host's buttons in an account's header, before the area's merge and lock (a data export) |
 | `guard.account.actions.end` | `{ account, detail, reload }` | the host's buttons after them, last in the header (an erasure) |
+| `guard.account.deactivate.options` | `{ accountId, register }` | the host's options when an account is deactivated, in the quick edit and the menu's confirm (also delete their chats with agents); `register(save)` runs `save` once it's deactivated |
+| `guard.account.delete.options` | `{ accountId, register }` | the same when an unused account is deleted |
 | `guard.account.notices` | `{ account, detail, reload }` | the host's notices above an account's panels (an erased person's) |
 | `guard.account.panels` | `{ account, detail, reload }` | the host's panels below an account's addresses |
 | `guard.directory.panel` | `{ directoryId, directoryType }` | panels for a directory of a type, below its settings (a connector's own) |
@@ -71,7 +73,7 @@ English words unless `titles` gives the host's.
 
 | Screen | Props | Page |
 |---|---|---|
-| `AccountsScreen` | `routes`, `source` | the accounts, searched, filtered by status, sorted, a page at a time; creating an internal account; `DuplicatesPanel` |
+| `AccountsScreen` | `routes`, `source` | the accounts, searched, filtered by status, sorted, a page at a time; an internal account made, invitations, and an account quick-edited, in `AccountDialog` and `InviteDialog`; each row's menu; `DuplicatesPanel` |
 | `AccountScreen` | `id`, `routes` | an account: name, addresses, second factor, identities, groups, merges; lock, unlock, merge |
 | `MergeScreen` | `id`, `into`, `routes` | merging an account into another: what moves first, then the merge |
 | `GroupsScreen` | `routes`, `source` | the groups, searched, filtered by directory and kind; a group or an organization made, and one made here quick-edited, in `GroupDialog`; each row's menu |
@@ -92,8 +94,13 @@ A person's own, for the host's page about them:
 
 The panels the pages are made of are exported too, for a host's own pages: `AccountEmailsPanel` (`base` is `/accounts/{id}`
 for an admin or `/me` for the person), `AccountNameEditor`, `AccountSecondFactorPanel`, `MergesPanel`, `GroupTree`,
-`GroupTwoFactorPanel`, `DirectoryForm`, and the create form `CreateAccountPanel` (for a host that keeps its own lists,
-such as one with saved views). Such a host makes and quick-edits groups with `GroupDialog` (`editing` is
+`GroupTwoFactorPanel`, and `DirectoryForm`. A host that keeps its own lists (one with saved views, say) makes and
+quick-edits accounts with `AccountDialog` (`editing` is `{ mode: 'create' }` or `{ mode: 'edit', id }`), invites with
+`InviteDialog`, and gives its rows `useAccountMenu` (the menu's entries for a row, and the `confirm` to render once,
+under the host; a row's `{ id, username, status, email, lastLoginAt, isService, isAgent, invited }` is enough).
+Deleting or deactivating asks first, with the host's options in the slots `guard.account.delete.options` and
+`guard.account.deactivate.options` (`{ accountId, register }`: what an option registers runs only once it's done).
+`CreateAccountPanel` is deprecated. Such a host makes and quick-edits groups with `GroupDialog` (`editing` is
 `{ mode: 'create' }` or `{ mode: 'edit', id, group? }`: by its id, it loads the group), and its rows use `GroupKindPill`,
 `useDeleteGroup` (the confirm, then the delete, in the caller's action), `canEditGroup` and `canDeleteGroup` (a row's
 `{ id, isLocal, kind }` is enough: AbpGuard's own groups are known by `isSystemGroupId`). `CreateGroupPanel` is

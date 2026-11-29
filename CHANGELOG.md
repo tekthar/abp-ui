@@ -5,6 +5,16 @@
 - `ConfirmDialog` takes `children`, drawn in the body after the description and before `typeToConfirm`: a host's
   options for the act (a checkbox, a `HostSlot`) under the host, out of the description's paragraph. `useConfirm()`'s
   options are unchanged.
+- guard › Accounts, the design canvas's board (UI round 10's People boards), on AbpGuard 0.9's people actions:
+  `AccountDialog` makes an internal account (username, display name, an address, a password with the site's
+  "At least N characters") and quick-edits one by its id: the display name by language (an internal account's), Active
+  or Inactive, a link to set a new password, the invitation again, Delete for an account nobody has used; addresses and
+  the rest stay on its page. `InviteDialog` invites people (a line or a comma each, "Name <address>" for a name), those
+  refused kept with why. `AccountConfirm` asks before a delete or a deactivation with the host's options for it (the
+  slots `guard.account.delete.options` and `guard.account.deactivate.options`, `{ accountId, register }`, their saves run
+  only once it's done). `useAccountMenu` is a row's menu for the area's list and a host's own (`accountActions`: what
+  suits the row). `AccountsScreen` opens them from New account, Invite people, a username and each row's menu, and
+  says when nothing matches. `CreateAccountPanel` is deprecated.
 
 ## 0.2.0-next.47
 

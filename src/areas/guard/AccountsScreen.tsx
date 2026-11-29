@@ -1,9 +1,10 @@
 import { useState, type ChangeEvent, type FormEvent } from 'react';
-import { HStack, Input, SimpleGrid, Stack, Text } from '@chakra-ui/react';
+import { chakra, HStack, Input, SimpleGrid, Stack, Text } from '@chakra-ui/react';
 import {
   Button,
   DataTable,
   EMPTY_VALUE,
+  EmptyState,
   errorText,
   Field,
   InlineAlert,
@@ -12,6 +13,7 @@ import {
   PageHeader,
   Panel,
   RecordKey,
+  RowMenu,
   SearchInput,
   SelectField,
   useApiQuery,
@@ -20,10 +22,13 @@ import {
   useCan,
   useFormatters,
   useListState,
+  useNavigate,
   type DataTableColumn,
   type ListSource,
 } from '@abpjs/ui';
+import { AccountDialog, InviteDialog, useAccountMenu, type AccountEditing } from './AccountDialog';
 import { DuplicatesPanel } from './DuplicatesPanel';
+import { useWrittenName } from './names';
 import { guardRoutes, type GuardRoutes } from './routes';
 import { AccountStatusPill } from './status';
 import { useGuardNs } from './texts';
@@ -41,23 +46,79 @@ export interface AccountsScreenProps {
 }
 
 /**
- * The accounts the person may see, a page at a time: searched by username, name or address, filtered by status, sorted
- * by any column but the directory. A site admin creates internal accounts here, and sees accounts that share an address.
+ * The accounts the person may see, a page at a time (the design canvas's board): searched by username, name or
+ * address, filtered by status, sorted by any column but the directory. A site admin makes internal accounts and
+ * invites people here, in dialogs; an account's username opens its quick edit, and its row's menu edits it, opens its
+ * page, sends a link to set a new password or the invitation again, deactivates or activates it, or deletes one nobody
+ * has used. Accounts that share an address are listed below for a site admin.
  */
 export function AccountsScreen({ routes = guardRoutes(), source }: AccountsScreenProps) {
   const t = useGuardNs('accounts');
   const tc = useGuardNs('common');
   const ts = useGuardNs('status.account');
   const fmt = useFormatters();
+  const written = useWrittenName();
   const can = useCan();
+  const navigate = useNavigate();
   const admin = can('guard.site.admin');
   const served = useAreaListSource<AccountDto>('guard', '/accounts/page', { sortFields: { lastSignIn: 'lastLoginAt' } });
   const list = useListState(source ?? served, { initial: { sort: { columnId: 'username', direction: 'asc' } } });
-  const [creating, setCreating] = useState(false);
+  const [editing, setEditing] = useState<AccountEditing | null>(null);
+  const [inviting, setInviting] = useState(false);
+  const rows = useAccountMenu({
+    admin,
+    onEdit: (id) => setEditing({ mode: 'edit', id }),
+    onOpen: (id) => navigate(routes.account(id)),
+    onChanged: () => list.reload(),
+  });
+  const filtered = !!list.query.search.trim() || Object.values(list.query.filters).some(Boolean);
+
+  function clearFilters() {
+    list.setSearch('');
+    list.setFilter('status', null);
+  }
 
   const columns: DataTableColumn<AccountDto>[] = [
-    { id: 'username', header: tc('username'), sortValue: (a) => a.username, cell: (a) => <RecordKey value={a.username} href={routes.account(a.id)} />, skeleton: 'key' },
-    { id: 'displayName', header: tc('displayName'), sortValue: (a) => a.displayName, cell: (a) => a.displayName || EMPTY_VALUE, skeleton: 'person' },
+    {
+      id: 'username',
+      header: tc('username'),
+      sortValue: (a) => a.username,
+      // The username opens the quick edit; a merged account is read on its page.
+      cell: (a) =>
+        a.mergedIntoId ? (
+          <RecordKey value={a.username} href={routes.account(a.id)} />
+        ) : (
+          <chakra.button
+            type="button"
+            fontWeight="semibold"
+            textAlign="start"
+            color="fg"
+            dir="ltr"
+            borderRadius="l1"
+            focusVisibleRing="outside"
+            _hover={{ textDecoration: 'underline' }}
+            onClick={() => setEditing({ mode: 'edit', id: a.id })}
+          >
+            {a.username}
+          </chakra.button>
+        ),
+      skeleton: 'key',
+    },
+    {
+      id: 'displayName',
+      header: tc('displayName'),
+      sortValue: (a) => a.displayName,
+      // Its own direction: an English name in an Arabic list keeps its full stop at its end.
+      cell: (a) =>
+        a.displayName ? (
+          <Text as="span" dir="auto">
+            {written(a.displayName, a.displayNames)}
+          </Text>
+        ) : (
+          EMPTY_VALUE
+        ),
+      skeleton: 'person',
+    },
     {
       id: 'email',
       header: tc('email'),
@@ -80,10 +141,20 @@ export function AccountsScreen({ routes = guardRoutes(), source }: AccountsScree
       sortValue: (a) => (a.lastLoginAt ? new Date(a.lastLoginAt) : null),
       cell: (a) => (
         <Text as="span" color="fg.muted">
-          {fmt.dateTime(a.lastLoginAt)}
+          {a.lastLoginAt ? fmt.dateTime(a.lastLoginAt) : a.invited ? t('invitedPill') : EMPTY_VALUE}
         </Text>
       ),
       skeleton: 'date',
+    },
+    {
+      id: 'actions',
+      header: (
+        <Text as="span" srOnly>
+          {tc('actions')}
+        </Text>
+      ),
+      align: 'end',
+      cell: (a) => <RowMenu label={t('menuLabel', { name: a.username })} items={rows.menu(a)} />,
     },
   ];
 
@@ -93,26 +164,19 @@ export function AccountsScreen({ routes = guardRoutes(), source }: AccountsScree
         title={t('title')}
         description={t('subtitle')}
         actions={
-          !creating &&
           admin && (
-            <Button variant="primary" onClick={() => setCreating(true)}>
-              {t('create')}
-            </Button>
+            <HStack gap="2">
+              <Button onClick={() => setInviting(true)}>{t('invite')}</Button>
+              <Button variant="primary" onClick={() => setEditing({ mode: 'create' })}>
+                {t('add')}
+              </Button>
+            </HStack>
           )
         }
       />
       <Stack gap="section">
-        {creating && (
-          <CreateAccountPanel
-            onDone={(created) => {
-              setCreating(false);
-              notify.success(t('created', { username: created.username }));
-              list.reload();
-            }}
-            onCancel={() => setCreating(false)}
-          />
-        )}
         <Stack gap="field">
+          <InlineAlert tone="danger">{rows.error}</InlineAlert>
           <HStack gap="2" wrap="wrap">
             <SearchInput
               size="sm"
@@ -131,11 +195,48 @@ export function AccountsScreen({ routes = guardRoutes(), source }: AccountsScree
               options={[{ value: '', label: t('allStatuses') }, ...STATUSES.map((s) => ({ value: s, label: ts(s) }))]}
             />
           </HStack>
-          <DataTable aria-label={t('title')} columns={columns} getRowId={(a) => a.id} empty={t('empty')} {...list.table} />
+          <Panel flush>
+            <DataTable
+              aria-label={t('title')}
+              columns={columns}
+              getRowId={(a) => a.id}
+              empty={
+                filtered ? (
+                  <EmptyState
+                    kind="no-filter-match"
+                    title={t('noMatchTitle')}
+                    description={t('noMatchText')}
+                    secondaryAction={<Button onClick={clearFilters}>{t('clearFilters')}</Button>}
+                  />
+                ) : (
+                  t('empty')
+                )
+              }
+              {...list.table}
+            />
+          </Panel>
           <ListFooter list={list} />
         </Stack>
         {admin && <DuplicatesPanel routes={routes} />}
       </Stack>
+
+      <AccountDialog
+        editing={editing}
+        routes={routes}
+        onClose={() => setEditing(null)}
+        onSaved={(saved, created) => {
+          setEditing(null);
+          notify.success(t(created ? 'created' : 'saved', { username: saved.username }));
+          list.reload();
+        }}
+        onDeleted={(gone) => {
+          setEditing(null);
+          notify.success(t('deleted', { username: gone.username }));
+          list.reload();
+        }}
+      />
+      <InviteDialog open={inviting} onClose={() => setInviting(false)} onInvited={() => list.reload()} />
+      {rows.confirm}
     </>
   );
 }
@@ -143,6 +244,9 @@ export function AccountsScreen({ routes = guardRoutes(), source }: AccountsScree
 /**
  * Creating an internal account: username, display name, an optional address and a password, in AbpGuard's own internal
  * directory or another internal one when there are several. For a host's own accounts page too.
+ *
+ * @deprecated `AccountDialog` makes accounts (and quick-edits them) in the dialog with its preview; this panel goes in
+ * a later release.
  */
 export function CreateAccountPanel({ onDone, onCancel }: { onDone: (created: AccountDto) => void; onCancel: () => void }) {
   const t = useGuardNs('accounts');
