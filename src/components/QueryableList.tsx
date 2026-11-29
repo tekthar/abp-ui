@@ -1,7 +1,7 @@
 import { useEffect, useId, useMemo, useRef, useState, type KeyboardEvent, type ReactNode } from 'react';
 import { createPortal } from 'react-dom';
 import { Box, chakra, HStack, Input, Menu, Portal, Stack, Text } from '@chakra-ui/react';
-import { ArrowDownWideNarrow, ArrowUpNarrowWide, ChevronDown, Download, Filter, Rows3, Save, Trash2, X } from 'lucide-react';
+import { ArrowDownWideNarrow, ArrowUpNarrowWide, ChevronDown, Filter, Rows3, Save, Trash2, X } from 'lucide-react';
 import { useAbpLabels } from '../provider/labels';
 import { useFormatters } from '../utils/format';
 import { AddButton, Button, IconButton } from './Button';
@@ -19,6 +19,7 @@ import { SelectField } from './Field';
 import { InlineAlert } from './InlineAlert';
 import { toaster } from './Toaster';
 import { ExportDialog, type ExportChoice } from './query/ExportDialog';
+import { ExportMenu } from './query/ExportMenu';
 import { EmptyState } from './EmptyState';
 import { Panel } from './Panel';
 import { useLoading } from '../skeleton/loading';
@@ -893,28 +894,6 @@ function placeholderOf(id: string, kind: string | undefined): DataTableColumn<Qu
   }
 }
 
-/** Export: the list's query and columns as CSV or an Excel workbook, every page of it. */
-function ExportMenu({ busy, disabled, onExport }: { busy: boolean; disabled: boolean; onExport: (format: QueryExportFormat) => void }) {
-  const labels = useAbpLabels().queryList;
-  return (
-    <Menu.Root positioning={{ placement: 'bottom-end' }} onSelect={(d) => onExport(d.value as QueryExportFormat)}>
-      <Menu.Trigger asChild>
-        <Button size="sm" variant="secondary" disabled={disabled || busy} loading={busy} loadingText={labels.exporting}>
-          <Download />
-          {labels.export}
-        </Button>
-      </Menu.Trigger>
-      <Portal>
-        <Menu.Positioner>
-          <Menu.Content minW="48">
-            <Menu.Item value="csv">{labels.exportCsv}</Menu.Item>
-            <Menu.Item value="xlsx">{labels.exportExcel}</Menu.Item>
-          </Menu.Content>
-        </Menu.Positioner>
-      </Portal>
-    </Menu.Root>
-  );
-}
 
 /** The RQL box: Enter runs, the suggestion list follows the caret (arrows, Tab or Enter to accept, Escape to close). */
 function RqlBox({

@@ -21,6 +21,7 @@ const WITHOUT = {
   'IconTile.tsx': 'an icon on a tile: drawn as it is wherever it sits',
   'InlineAlert.tsx': 'shown for a result or an error, so after it',
   'ListFooter.tsx': 'drawn once the first page has come, with the rows it counts; nothing before',
+  'ListToolbar.tsx': "the list's own controls, there at once; the screen's search and filters in it draw their own",
   'LoadingState.tsx': 'a placeholder itself',
   'RowMenu.tsx': "a row's IconButton, which draws its own ghost in a loading row; the menu opens on a click",
   'SaveBar.tsx': 'shown only once something was changed, after the page loaded what it changes',

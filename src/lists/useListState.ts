@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { errorText } from '../host/errors';
 import { useAreaRequest } from '../host/HostContext';
-import { abpListSource, emptyQuery, pageCount, type AbpListOptions, type ListQuery, type ListSource } from './list-source';
+import { abpListSource, emptyQuery, pageCount, type AbpListOptions, type ListGroup, type ListQuery, type ListSource } from './list-source';
 
 export interface ListState<T> {
   /** The list's place: its page, size, sort, filters, and what's typed in its search (asked once typing settles). */
@@ -10,6 +10,8 @@ export interface ListState<T> {
   rows: T[] | undefined;
   total: number;
   pages: number;
+  /** Every group's total across pages while the list is grouped; null when it isn't, or its server doesn't group. */
+  groups: ListGroup[] | null;
   /** The first page is coming. */
   loading: boolean;
   /** Another page or a new search is coming: the rows shown are the last ones until it does. */
@@ -19,6 +21,8 @@ export interface ListState<T> {
   /** One filter by name; null or '' removes it. */
   setFilter: (name: string, value: string | null) => void;
   setSort: (sort: ListQuery['sort']) => void;
+  /** Groups the list by a column (null for none), from the first page. */
+  setGroupBy: (groupBy: string | null) => void;
   setPage: (page: number) => void;
   setPageSize: (pageSize: number) => void;
   /** Reads the page again (after a change made elsewhere). */
@@ -51,6 +55,7 @@ export function useListState<T>(
   const [typed, setTyped] = useState(query.search);
   const [rows, setRows] = useState<T[] | undefined>(undefined);
   const [total, setTotal] = useState(0);
+  const [groups, setGroups] = useState<ListGroup[] | null>(null);
   const [busy, setBusy] = useState(true);
   const [error, setError] = useState<string | null>(null);
   const [round, setRound] = useState(0);
@@ -65,6 +70,7 @@ export function useListState<T>(
     setShownKey(source.key);
     setRows(undefined);
     setTotal(0);
+    setGroups(null);
   }
 
   useEffect(() => {
@@ -75,6 +81,7 @@ export function useListState<T>(
         if (abort.signal.aborted) return;
         setRows(page.items);
         setTotal(page.total);
+        setGroups(page.groups ?? null);
         setError(null);
         setBusy(false);
       },
@@ -115,6 +122,7 @@ export function useListState<T>(
     [change],
   );
   const setSort = useCallback((sort: ListQuery['sort']) => change((q) => ({ ...q, sort, page: 1 })), [change]);
+  const setGroupBy = useCallback((groupBy: string | null) => change((q) => ({ ...q, groupBy, page: 1 })), [change]);
   const setPage = useCallback((page: number) => change((q) => ({ ...q, page })), [change]);
   const setPageSize = useCallback((pageSize: number) => change((q) => ({ ...q, pageSize, page: 1 })), [change]);
   const reload = useCallback(() => setRound((r) => r + 1), []);
@@ -127,19 +135,21 @@ export function useListState<T>(
       rows,
       total,
       pages,
+      groups,
       loading,
       refreshing: busy && rows !== undefined,
       error,
       setSearch: setTyped,
       setFilter,
       setSort,
+      setGroupBy,
       setPage,
       setPageSize,
       reload,
       table: { rows, loading, error, sort: query.sort, onSortChange: setSort, sortMode: 'manual' as const },
       pagination: { page: query.page, pages, onPage: setPage },
     }),
-    [query, typed, rows, total, pages, loading, busy, error, setFilter, setSort, setPage, setPageSize, reload],
+    [query, typed, rows, total, pages, groups, loading, busy, error, setFilter, setSort, setGroupBy, setPage, setPageSize, reload],
   );
 }
 

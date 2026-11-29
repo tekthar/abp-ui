@@ -1,5 +1,20 @@
 # Changelog
 
+## Unreleased
+
+- Lists: `ListToolbar`, a paged list's toolbar (`useListState`) as `QueryableList`'s is. The screen's search and filters
+  come first, then Sort (beside the headers' own, the phone's way to sort), Group (a menu of what the list groups by),
+  Columns (`ColumnsPopover`), and Export: the export dialog picks every row or what the list finds, the columns and a
+  CSV's separator, and previews the file's first rows; the screen writes the file. `useListColumns` keeps which columns
+  show and their order, and the reader's choice in this browser (`storageKey`); the row's key and menu can always show.
+  `useListGrouping` draws a grouped list's rows under headers with every group's count across pages, which fold.
+  `ListQuery.groupBy`, `ListPage.groups` and `ListState.groups` / `setGroupBy`: `abpListParams` sends `groupBy`,
+  `abpListSource` reads `groups`, and `abpExportParams` asks an ABP export (`columns`, `headers`, `separator`) for what
+  the list shows. A host may hold the columns itself (`value`, `onChange`), as a saved view does; then nothing is kept
+  in the browser.
+- The export dialog takes any list's columns and rows (`{ id, label }`, `{ id, values }`), not only a query's.
+  `ExportMenu` takes `formats`: with one, it's a plain Export button that opens it, with no menu of one item.
+
 ## 0.2.0-next.49
 
 A prerelease under npm's `next` tag.

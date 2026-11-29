@@ -7,8 +7,20 @@ import { useAbpLocale } from '../../provider/locale';
 import { Button } from '../Button';
 import { CheckboxField, SelectField } from '../Field';
 import { SegmentedControl } from '../SegmentedControl';
-import type { QueryExportFormat, QueryExportSeparator, QueryField, QueryRow } from '../QueryableList';
+import type { QueryExportFormat, QueryExportSeparator } from '../QueryableList';
 import { csvField, exportText } from './exportText';
+
+/** A column the dialog offers: a query's field, or any list's column. */
+export interface ExportField {
+  id: string;
+  label: string;
+}
+
+/** A row the preview shows: its id, and its values by column (as `exportText` writes them). */
+export interface ExportRow {
+  id: string;
+  values: Record<string, unknown>;
+}
 
 export interface ExportChoice {
   columns: string[];
@@ -20,7 +32,7 @@ export interface ExportDialogProps {
   /** The format picked from the Export menu; null while the dialog is closed. */
   format: QueryExportFormat | null;
   onClose: () => void;
-  fields: QueryField[];
+  fields: ExportField[];
   /** The columns the list shows: picked to start with, first and in their order. */
   shown: string[];
   /** Column headers the list draws in place of the fields' names (a text one names the column here too). */
@@ -30,7 +42,7 @@ export interface ExportDialogProps {
   /** Whether the list is narrowed by a query, so "All" means something else than what's found. */
   filtered: boolean;
   /** The first rows on screen, for the preview. */
-  sample: QueryRow[];
+  sample: ExportRow[];
   onExport: (choice: ExportChoice) => void;
 }
 
