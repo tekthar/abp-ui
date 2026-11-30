@@ -115,3 +115,6 @@ export type PrivacyNoticeVersionDto = Schemas['PrivacyNoticeVersionDto'];
 export type MyPrivacyDto = Schemas['MyPrivacyDto'];
 export type ConsentStoreDto = Schemas['ConsentStoreDto'];
 export type ConsentWithdrawalDto = Schemas['ConsentWithdrawalDto'];
+export type SignInLook = Schemas['SignInLookDto'];
+export type SignInLookInput = Schemas['SignInLookInput'];
+export type SignInPicture = Schemas['SignInPictureDto'];

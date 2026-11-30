@@ -64,6 +64,14 @@ export { RetentionPanel, type RetentionPanelProps } from './Retention';
 export { SecondFactorMethodsPanel } from './SecondFactorMethodsPanel';
 export { AUDIT_KINDS, SecurityAudit, useAuditLabel, type SecurityAuditProps } from './SecurityAudit';
 export { SecurityAlertsPanel, SecurityFeedPanel } from './SecurityFeed';
+export {
+  SignInLookScreen,
+  type SignInLayout,
+  type SignInLookDraft,
+  type SignInLookScreenProps,
+  type SignInLookView,
+  type SignInSwatch,
+} from './SignInLook';
 export { AdminAppsPanel, MyAppsPanel } from './OAuthApps';
 export { OAuthConsentForm, type OAuthConsentFormProps } from './OAuthConsentForm';
 export {
@@ -170,5 +178,8 @@ export type {
   TestLoginResult,
   TestLoginStepName,
   TokenLimitsDto,
+  SignInLook,
+  SignInLookInput,
+  SignInPicture,
 } from './types';
 export { num } from './types';

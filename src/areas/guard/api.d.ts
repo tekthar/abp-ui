@@ -5466,6 +5466,270 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/guard/service-accounts/{id}/clients": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    id: string;
+                };
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description OK */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "text/plain": components["schemas"]["ServiceClientInfo"][];
+                        "application/json": components["schemas"]["ServiceClientInfo"][];
+                        "text/json": components["schemas"]["ServiceClientInfo"][];
+                    };
+                };
+            };
+        };
+        put?: never;
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    id: string;
+                };
+                cookie?: never;
+            };
+            requestBody: {
+                content: {
+                    "application/json": components["schemas"]["CreateServiceClientInput"];
+                    "text/json": components["schemas"]["CreateServiceClientInput"];
+                    "application/*+json": components["schemas"]["CreateServiceClientInput"];
+                };
+            };
+            responses: {
+                /** @description OK */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "text/plain": components["schemas"]["NewServiceClientSecret"];
+                        "application/json": components["schemas"]["NewServiceClientSecret"];
+                        "text/json": components["schemas"]["NewServiceClientSecret"];
+                    };
+                };
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/guard/service-accounts/{id}/clients/{clientId}/secret": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    id: string;
+                    clientId: string;
+                };
+                cookie?: never;
+            };
+            requestBody?: {
+                content: {
+                    "application/json": null | components["schemas"]["NewServiceClientSecretInput"];
+                    "text/json": null | components["schemas"]["NewServiceClientSecretInput"];
+                    "application/*+json": null | components["schemas"]["NewServiceClientSecretInput"];
+                };
+            };
+            responses: {
+                /** @description OK */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "text/plain": components["schemas"]["NewServiceClientSecret"];
+                        "application/json": components["schemas"]["NewServiceClientSecret"];
+                        "text/json": components["schemas"]["NewServiceClientSecret"];
+                    };
+                };
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/guard/service-accounts/{id}/clients/{clientId}/previous-secret": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        delete: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    id: string;
+                    clientId: string;
+                };
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description OK */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+            };
+        };
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/guard/service-accounts/{id}/clients/{clientId}/lock": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    id: string;
+                    clientId: string;
+                };
+                cookie?: never;
+            };
+            requestBody: {
+                content: {
+                    "application/json": components["schemas"]["LockServiceClientInput"];
+                    "text/json": components["schemas"]["LockServiceClientInput"];
+                    "application/*+json": components["schemas"]["LockServiceClientInput"];
+                };
+            };
+            responses: {
+                /** @description OK */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/guard/service-accounts/{id}/clients/{clientId}/unlock": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    id: string;
+                    clientId: string;
+                };
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description OK */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/guard/service-accounts/{id}/clients/{clientId}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        delete: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    id: string;
+                    clientId: string;
+                };
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description OK */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+            };
+        };
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/guard/session": {
         parameters: {
             query?: never;
@@ -5879,6 +6143,150 @@ export interface paths {
                 };
             };
         };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/guard/sign-in/look": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description OK */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "text/plain": components["schemas"]["SignInLookDto"];
+                        "application/json": components["schemas"]["SignInLookDto"];
+                        "text/json": components["schemas"]["SignInLookDto"];
+                    };
+                };
+            };
+        };
+        put: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody: {
+                content: {
+                    "application/json": components["schemas"]["SignInLookInput"];
+                    "text/json": components["schemas"]["SignInLookInput"];
+                    "application/*+json": components["schemas"]["SignInLookInput"];
+                };
+            };
+            responses: {
+                /** @description OK */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "text/plain": components["schemas"]["SignInLookDto"];
+                        "application/json": components["schemas"]["SignInLookDto"];
+                        "text/json": components["schemas"]["SignInLookDto"];
+                    };
+                };
+            };
+        };
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/guard/sign-in/images": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: {
+            parameters: {
+                query?: {
+                    logo?: boolean;
+                };
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody: {
+                content: {
+                    "application/x-www-form-urlencoded": {
+                        file?: components["schemas"]["IFormFile"];
+                    };
+                };
+            };
+            responses: {
+                /** @description OK */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "text/plain": components["schemas"]["SignInPictureDto"];
+                        "application/json": components["schemas"]["SignInPictureDto"];
+                        "text/json": components["schemas"]["SignInPictureDto"];
+                    };
+                };
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/guard/sign-in/images/{file}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    file: string;
+                };
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description OK */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+            };
+        };
+        put?: never;
+        post?: never;
         delete?: never;
         options?: never;
         head?: never;
@@ -6607,6 +7015,12 @@ export interface components {
             username: string;
             displayName: null | string;
         };
+        CreateServiceClientInput: {
+            name: string;
+            access?: null | string;
+            resourceIds?: null | string[];
+            tools?: null | string[];
+        };
         DataExportInput: {
             /** @default true */
             files: boolean;
@@ -6830,6 +7244,8 @@ export interface components {
             /** Format: date-time */
             lastSyncedAt: null | string;
         };
+        /** Format: binary */
+        IFormFile: string;
         InstalledPlugin: {
             key: string;
             name: components["schemas"]["LocalizedText"];
@@ -6893,6 +7309,10 @@ export interface components {
         LocalizedText: {
             en: string;
             ar: string;
+        };
+        LockServiceClientInput: {
+            /** Format: date-time */
+            until: string;
         };
         MailToInput: {
             email: null | string;
@@ -6966,6 +7386,14 @@ export interface components {
         NewPersonalTokenDto: {
             token: components["schemas"]["PersonalTokenDto"];
             secret: string;
+        };
+        NewServiceClientSecret: {
+            client: components["schemas"]["ServiceClientInfo"];
+            secret: string;
+        };
+        NewServiceClientSecretInput: {
+            /** Format: int32 */
+            overlapHours?: null | number | string;
         };
         NonPersonalTable: {
             table: string;
@@ -7452,6 +7880,29 @@ export interface components {
             /** Format: int32 */
             tokens: number | string;
         };
+        ServiceClientInfo: {
+            /** Format: uuid */
+            id: string;
+            /** Format: uuid */
+            accountId: string;
+            name: string;
+            clientId: string;
+            secretPrefix: string;
+            access: string;
+            resourceIds: null | string[];
+            tools: null | string[];
+            /** Format: date-time */
+            createdAt: string;
+            /** Format: date-time */
+            secretMadeAt: string;
+            /** Format: date-time */
+            previousSecretEndsAt: null | string;
+            /** Format: date-time */
+            lastUsedAt: null | string;
+            lastUsedFrom: null | string;
+            /** Format: date-time */
+            lockedUntil: null | string;
+        };
         SessionDto: {
             account: components["schemas"]["AccountDto"];
             preferences: components["schemas"]["PreferencesDto"];
@@ -7497,6 +7948,48 @@ export interface components {
         };
         SessionTicketInput: {
             ticket: null | string;
+        };
+        SignInLookDto: {
+            layout: string;
+            imageSide: string;
+            image: null | string;
+            imageUrl: null | string;
+            /** Format: int32 */
+            focusX: number | string;
+            /** Format: int32 */
+            focusY: number | string;
+            logo: null | string;
+            logoUrl: null | string;
+            headline: {
+                [key: string]: string;
+            };
+            message: {
+                [key: string]: string;
+            };
+            color?: null | string;
+            background?: null | string;
+        };
+        SignInLookInput: {
+            layout: string;
+            imageSide: string;
+            image: null | string;
+            /** Format: int32 */
+            focusX: number | string;
+            /** Format: int32 */
+            focusY: number | string;
+            logo: null | string;
+            headline: null | {
+                [key: string]: string;
+            };
+            message: null | {
+                [key: string]: string;
+            };
+            color?: null | string;
+            background?: null | string;
+        };
+        SignInPictureDto: {
+            file: string;
+            previewUrl: null | string;
         };
         SignUpDirectoryDto: {
             /** Format: uuid */

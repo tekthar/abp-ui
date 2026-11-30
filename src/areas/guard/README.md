@@ -63,6 +63,8 @@ the foundation's step-up dialog).
 | `guard.directory.presets` | `{ type, apply }` | a way to fill a directory's connection settings from a preset: `apply(settings)` sets them |
 | `guard.members.add.fields` | `{ scopeKey, principalType, register }` | the host's fields in `ScopeMembersScreen`'s add dialog (a contractor's company): `register(() => details)` gives its part of the member's `details`, sent with the add so the host's `IScopeMembership` sees it before anything is written; it returns a way to take it back |
 | `guard.members.row.panel` | `{ scopeKey, member, reload }` | the host's line under a member's name (their details, a link to their work there) |
+| `guard.signInLook.actions` | `{ draft, apply }` | the host's buttons in the sign-in look's header (a brand file to import): `apply(patch)` changes the draft, unsaved |
+| `guard.signInLook.preview` | `{ look }` | the host's own sign-in page drawn with the draft (`SignInLookView`: the draft and each picture's address, null where it can't be shown yet), in place of the area's outline of it |
 
 `detail.can.erase` and `detail.can.exportData` say whether the person looking may erase the account or export its data.
 
@@ -88,6 +90,7 @@ English words unless `titles` gives the host's.
 | `DirectoriesScreen` | `routes` | the directories in order: adding, reordering, syncing |
 | `DirectoryScreen` | `id`, `routes` | a directory: its settings, a connection test and a test sign-in, syncs |
 | `SignUpScreen` | `directoriesPage` | sign-up's settings; `directoriesPage: false` when the host has no Directories page, so the hint doesn't send people there |
+| `SignInLookScreen` | `defaultImageUrl`, `brandColours`, `backgrounds`, `onChanged` | the sign-in page's look (**AbpGuard.HttpApi 0.16.0**, `/sign-in/look` and `/sign-in/images`): its layout (centred, beside a photo, on the photo), the photo's side and the point kept in view, a photo and a logo uploaded (shown before saving at the host's `previewUrl`, if it gives one), a brand colour and a background, and a headline and a line in each language; a preview; saved with the save bar (a step-up). `defaultImageUrl` is the host's own photo (its `ISignInPictures.DefaultImage`); the colours offered are the area's unless given |
 | `AnonymousScreen` | `roleName` | what anonymous visitors are given; `roleName` names a role the host ships in the reader's language |
 
 A scope's members, for the host's page about the scope (a project's Members settings, a unit's people):

@@ -1,5 +1,14 @@
 # Changelog
 
+## Unreleased
+
+- guard › **`SignInLookScreen`**, on AbpGuard.HttpApi 0.16.0 (`/sign-in/look`, `/sign-in/images`): the sign-in page's
+  look for a site's admins (centred, beside a photo or on it; the photo's side and the point kept in view; a photo and
+  a logo uploaded and shown before saving at the host's `previewUrl`; a brand colour and a background; a headline and a
+  line in each language), saved with the save bar (a step-up). A preview outlines the page; a host draws its own in the
+  slot `guard.signInLook.preview` (`{ look }`), and adds its own actions in `guard.signInLook.actions` (`{ draft, apply }`).
+  `defaultImageUrl` is the host's own photo. The guard area's types are AbpGuard.HttpApi 0.16.0's.
+
 ## 0.2.0-next.66
 
 A prerelease under npm's `next` tag.
