@@ -1,5 +1,14 @@
 # Changelog
 
+## 0.2.0-next.66
+
+A prerelease under npm's `next` tag.
+
+- New area **webhooks** (`@abpjs/ui/webhooks`), on AbpWebhooks.HttpApi 0.7.0: `WebhooksScreen` (the site's or a
+  scope's webhooks, with the events and service accounts the server offers, the secret shown once, and each webhook's
+  deliveries) and `webhooksPages`. A host serving a scope's webhooks under its own prefix gives
+  `paths['webhooks.scope']`, and names its events through the words `eventNames.<event>`.
+
 ## 0.2.0-next.65
 
 A prerelease under npm's `next` tag.
