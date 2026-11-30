@@ -1,6 +1,8 @@
 # Changelog
 
-## Unreleased
+## 0.2.0-next.53
+
+A prerelease under npm's `next` tag.
 
 - guard › `ScopeMembersScreen`: the add dialog's Role starts on "Choose a role", and Add waits until one is picked, so a
   hurried add never gives the first (often the most powerful) role; with one role on offer, that one is chosen.
