@@ -1,5 +1,15 @@
 # Changelog
 
+## 0.2.0-next.61
+
+A prerelease under npm's `next` tag.
+
+- step-up: the registered handler and the ask in progress live on `globalThis` (`Symbol.for('abpjs.step-up')`), so a
+  call through `@abpjs/ui/step-up` finds the dialog a host registered through the main entry (each entry is built
+  apart, with its own copy of the module).
+- `@abpjs/ui/step-up` exports `looksLikeCode` too (the main entry's export is unchanged), and `codeDigits` says it's
+  never for a recovery code.
+
 ## 0.2.0-next.60
 
 A prerelease under npm's `next` tag.
