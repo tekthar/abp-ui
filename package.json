@@ -64,6 +64,11 @@
       "import": "./dist/storage.js",
       "default": "./dist/storage.js"
     },
+    "./cluster": {
+      "types": "./dist/cluster.d.ts",
+      "import": "./dist/cluster.js",
+      "default": "./dist/cluster.js"
+    },
     "./documents": {
       "types": "./dist/documents.d.ts",
       "import": "./dist/documents.js",
