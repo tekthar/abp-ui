@@ -1,6 +1,6 @@
-import { useState, type FormEvent } from 'react';
+import { useState } from 'react';
 import { HStack, Text } from '@chakra-ui/react';
-import { Button, notify, TranslatedInput, useApiAction, useAreaRequest } from '@abpjs/ui';
+import { Button, Field, FormDialog, notify, TranslatedInput, useApiAction, useAreaRequest } from '@abpjs/ui';
 import { useWrittenName } from './names';
 import { useGuardNs } from './texts';
 
@@ -18,17 +18,17 @@ export interface AccountNameEditorProps {
 }
 
 /**
- * An account's display name, corrected in place: only an account of the internal directory; a directory's account is
- * corrected in its directory. The person writes their name in each of the site's languages: the English one is the name
- * as written, which history and exports keep; each other language's shows to readers of that language. AbpGuard asks for
- * the password again.
+ * An account's display name, with Change opening a dialog to correct it: only an account of the internal directory; a
+ * directory's account is corrected in its directory. The person writes their name in each of the site's languages: the
+ * English one is the name as written, which history and exports keep; each other language's shows to readers of that
+ * language. AbpGuard asks for the password again.
  */
 export function AccountNameEditor({ name, names, base, correctable, onRenamed }: AccountNameEditorProps) {
   const t = useGuardNs('accountName');
   const written = useWrittenName();
   const request = useAreaRequest('guard');
   const action = useApiAction();
-  const [editing, setEditing] = useState(false);
+  const [open, setOpen] = useState(false);
   const start = (): NamesValue => ({ ...(names ?? {}), en: name });
   const [value, setValue] = useState<NamesValue>(start);
   const typed = (value.en ?? '').trim();
@@ -36,8 +36,7 @@ export function AccountNameEditor({ name, names, base, correctable, onRenamed }:
     Object.fromEntries(Object.entries(v).filter(([code, n]) => code !== 'en' && n && n.trim()).map(([code, n]) => [code, n.trim()]));
   const unchanged = typed === name && JSON.stringify(others(value)) === JSON.stringify(others(names ?? {}));
 
-  async function save(e: FormEvent) {
-    e.preventDefault();
+  async function save() {
     const saved = await action.run(() =>
       request<{ displayName: string; displayNames: Record<string, string> }>(`${base}/name`, {
         method: 'PUT',
@@ -45,14 +44,14 @@ export function AccountNameEditor({ name, names, base, correctable, onRenamed }:
       }),
     );
     if (saved) {
-      setEditing(false);
+      setOpen(false);
       onRenamed(saved.displayName);
       notify.success(t('saved', { name: written(saved.displayName, saved.displayNames) }));
     }
   }
 
-  if (!editing) {
-    return (
+  return (
+    <>
       <HStack gap="2">
         <Text as="span">{written(name, names)}</Text>
         {correctable && (
@@ -61,35 +60,29 @@ export function AccountNameEditor({ name, names, base, correctable, onRenamed }:
             variant="ghost"
             onClick={() => {
               setValue(start());
-              setEditing(true);
+              action.setError(null);
+              setOpen(true);
             }}
+            data-testid="account-name-change"
           >
             {t('change')}
           </Button>
         )}
       </HStack>
-    );
-  }
-
-  return (
-    <form onSubmit={save}>
-      <HStack gap="2" wrap="wrap" align="start">
-        <TranslatedInput size="sm" value={value} onChange={setValue} fallback={name} aria-label={t('label')} suggest={false} autoFocus />
-        <Button size="sm" type="submit" loading={action.busy} disabled={!typed || unchanged}>
-          {t('save')}
-        </Button>
-        <Button size="sm" variant="ghost" onClick={() => setEditing(false)}>
-          {t('cancel')}
-        </Button>
-        {action.error && (
-          <Text as="span" textStyle="caption" color="fg.error">
-            {action.error}
-          </Text>
-        )}
-      </HStack>
-      <Text textStyle="caption" color="fg.muted" mt="1">
-        {t('languagesHint')}
-      </Text>
-    </form>
+      <FormDialog
+        open={open}
+        onOpenChange={(next) => !action.busy && setOpen(next)}
+        title={base === '/me' ? t('dialogTitle') : t('dialogTitleOther')}
+        submitLabel={t('save')}
+        onSubmit={save}
+        busy={action.busy}
+        error={action.error}
+        submitDisabled={!typed || unchanged}
+      >
+        <Field label={t('label')} helperText={t('languagesHint')} required>
+          <TranslatedInput value={value} onChange={setValue} fallback={name} aria-label={t('label')} suggest={false} autoFocus />
+        </Field>
+      </FormDialog>
+    </>
   );
 }

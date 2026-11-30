@@ -1,5 +1,17 @@
 # Changelog
 
+## Unreleased
+
+- guard › Your account's panels as the design canvas draws them (UI round 10, step 79): `AccountNameEditor`'s Change
+  opens a dialog (the name in each of the site's languages); `AccountEmailsPanel` asks before removing an address ("This
+  address won't point to your account any more") and lets the person send the link again to one still waiting for it
+  (`POST /me/emails/{id}/resend`, AbpGuard 0.10.0; a 429 shows the server's "try again"); `MySecondFactorsPanel` sets up
+  an app, adds a passkey and shows recovery codes in dialogs. A first factor counts two steps ("1 of 2": scan and the
+  first code; "2 of 2": the recovery codes), and recovery codes, new or a first factor's, show in a dialog left only by
+  "I've saved them". New exports: `AppSetupDialog`, `RecoveryCodesDialog`, and the parts `useAppSetup`,
+  `AppSetupFields`, `RecoveryCodesList` and `useRecoveryCodesFile`; `AppSetup` and `RecoveryCodes` are unchanged.
+- guard: `api.d.ts` from AbpGuard 0.10.0's document (scope members, the export choices, the Your account endpoints).
+
 ## 0.2.0-next.50
 
 A prerelease under npm's `next` tag.

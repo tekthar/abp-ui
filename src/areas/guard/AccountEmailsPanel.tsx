@@ -1,6 +1,6 @@
 import { useState, type FormEvent } from 'react';
 import { HStack, Input, Stack, Text } from '@chakra-ui/react';
-import { Button, DataTable, InlineAlert, notify, Panel, StatusPill, useApiAction, useAreaRequest, useFormatters, type DataTableColumn } from '@abpjs/ui';
+import { Button, DataTable, InlineAlert, notify, Panel, StatusPill, useApiAction, useAreaRequest, useConfirm, useFormatters, type DataTableColumn } from '@abpjs/ui';
 import { useGuardNs } from './texts';
 import type { AccountEmailsDto } from './types';
 
@@ -28,13 +28,15 @@ export interface AccountEmailsPanelProps {
 
 /**
  * An account's addresses: its directory's, and its own. Every confirmed address matches the account; mail goes to the
- * one chosen. An admin's are confirmed at once; a person's once they follow the link mailed to the address.
+ * one chosen. An admin's are confirmed at once; a person's once they follow the link mailed to the address, which they
+ * may have sent again (AbpGuard 0.10.0). Removing one asks first.
  */
 export function AccountEmailsPanel({ addresses, base, canEdit, onChange }: AccountEmailsPanelProps) {
   const t = useGuardNs('addresses');
   const fmt = useFormatters();
   const request = useAreaRequest('guard');
   const action = useApiAction();
+  const confirm = useConfirm();
   const [email, setEmail] = useState('');
   const self = base === '/me';
 
@@ -79,9 +81,30 @@ export function AccountEmailsPanel({ addresses, base, canEdit, onChange }: Accou
     }
   }
 
+  // Asked first: the address stops finding the account, and mail stops going to it.
   async function remove(row: Row) {
+    const yes = await confirm({
+      title: t('removeTitle', { email: row.email }),
+      description: t(self ? 'removeHint.self' : 'removeHint.admin'),
+      confirmLabel: t('remove'),
+      danger: true,
+    });
+    if (!yes) return;
     const updated = await action.run(() => request<AccountEmailsDto>(`${base}/emails/${row.id}`, { method: 'DELETE' }));
-    if (updated) onChange(updated);
+    if (updated) {
+      onChange(updated);
+      notify.success(t('removed', { email: row.email }));
+    }
+  }
+
+  // The link again, for one of the person's own addresses still waiting for it; it counts with adding one (a 429 says
+  // when to try again).
+  async function resend(row: Row) {
+    const updated = await action.run(() => request<AccountEmailsDto>(`${base}/emails/${row.id}/resend`, { method: 'POST' }));
+    if (updated) {
+      onChange(updated);
+      notify.success(t('resent', { email: row.email }));
+    }
   }
 
   const columns: DataTableColumn<Row>[] = [
@@ -123,12 +146,17 @@ export function AccountEmailsPanel({ addresses, base, canEdit, onChange }: Accou
           addresses.correctable ? <StatusPill tone="accent">{t('primary')}</StatusPill> : null
         ) : canEdit ? (
           <HStack gap="2" justify="flex-end">
+            {self && !r.verified && (
+              <Button size="sm" variant="secondary" onClick={() => void resend(r)} disabled={action.busy} aria-label={t('resendLabel', { email: r.email })}>
+                {t('resend')}
+              </Button>
+            )}
             {addresses.correctable && r.verified && (
               <Button size="sm" onClick={() => primary(r)} disabled={action.busy} aria-label={t('makePrimaryLabel', { email: r.email })}>
                 {t('makePrimary')}
               </Button>
             )}
-            <Button size="sm" danger onClick={() => remove(r)} disabled={action.busy} aria-label={t('removeLabel', { email: r.email })}>
+            <Button size="sm" danger onClick={() => void remove(r)} disabled={action.busy} aria-label={t('removeLabel', { email: r.email })}>
               {t('remove')}
             </Button>
           </HStack>

@@ -36,7 +36,20 @@ export { MergeScreen, type MergeScreenProps } from './MergeScreen';
 export { MySecondFactorsPanel, type MySecondFactorsPanelProps } from './MySecondFactorsPanel';
 export { useWrittenName } from './names';
 export { guardPages, type GuardPageKey } from './pages';
-export { AppSetup, CodeInput, groupedKey, RecoveryCodes, useSenderName, type AppSetupProps } from './SecondFactorParts';
+export { AppSetupDialog, RecoveryCodesDialog, type AppSetupDialogProps } from './SecondFactorDialogs';
+export {
+  AppSetup,
+  AppSetupFields,
+  CodeInput,
+  groupedKey,
+  RecoveryCodes,
+  RecoveryCodesList,
+  useAppSetup,
+  useRecoveryCodesFile,
+  useSenderName,
+  type AppSetupProps,
+  type AppSetupState,
+} from './SecondFactorParts';
 export { SignUpScreen, type SignUpScreenProps } from './SignUpScreen';
 export { StrongFactorBanner, type StrongFactorState } from './StrongFactorBanner';
 export { guardRoutes, type GuardRoutes } from './routes';

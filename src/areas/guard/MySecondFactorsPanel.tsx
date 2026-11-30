@@ -18,7 +18,8 @@ import {
   useConfirm,
   useFormatters,
 } from '@abpjs/ui';
-import { AppSetup, RecoveryCodes, useSenderName } from './SecondFactorParts';
+import { AppSetupDialog, RecoveryCodesDialog } from './SecondFactorDialogs';
+import { useSenderName } from './SecondFactorParts';
 import { useGuardNs } from './texts';
 import { num, type AppEnrolmentDto, type MySecondFactorsDto, type SecondFactorDto } from './types';
 
@@ -33,8 +34,10 @@ export interface MySecondFactorsPanelProps {
 
 /**
  * The person's own two-factor sign-in: what their groups ask, their passkeys (named, so they know which device) and
- * authenticator apps, and the recovery codes left. Adding one, removing one and new recovery codes each are a step-up,
- * a strong one once they have a strong factor, asked by the foundation's step-up dialog.
+ * authenticator apps, and the recovery codes left. Setting up an app, adding a passkey and new recovery codes open in
+ * dialogs; recovery codes show once, in a dialog left only by saying they're saved. Adding one, removing one and new
+ * recovery codes each are a step-up, a strong one once they have a strong factor, asked by the foundation's step-up
+ * dialog.
  */
 export function MySecondFactorsPanel({ setUpNow = false, onSetUpChosen, onChange }: MySecondFactorsPanelProps) {
   const t = useGuardNs('secondFactor');
@@ -52,6 +55,7 @@ export function MySecondFactorsPanel({ setUpNow = false, onSetUpChosen, onChange
   const [addingPasskey, setAddingPasskey] = useState(false);
   const [passkeyName, setPasskeyName] = useState('');
   const [busy, setBusy] = useState(false);
+  const [passkeyError, setPasskeyError] = useState<string | null>(null);
   const [renaming, setRenaming] = useState<SecondFactorDto | null>(null);
   const [newName, setNewName] = useState('');
   const data = mine.data;
@@ -100,12 +104,12 @@ export function MySecondFactorsPanel({ setUpNow = false, onSetUpChosen, onChange
   /** A passkey on this device: the server's options, the device's prompt, then its recovery codes when it's the first factor. */
   async function addPasskey() {
     setBusy(true);
-    setError(null);
+    setPasskeyError(null);
     try {
       const options = await request<Record<string, unknown>>('/me/passkeys/options', { method: 'POST' });
       const credential = await createPasskey(options);
       if (!credential) {
-        setError(t('passkeyCancelled'));
+        setPasskeyError(t('passkeyCancelled'));
         return;
       }
       const added = await request<{ recoveryCodes?: string[] | null }>('/me/passkeys', {
@@ -118,7 +122,7 @@ export function MySecondFactorsPanel({ setUpNow = false, onSetUpChosen, onChange
       await mine.reload();
       onChange?.();
     } catch (e) {
-      setError(errorText(e));
+      setPasskeyError(errorText(e));
     } finally {
       setBusy(false);
     }
@@ -141,7 +145,7 @@ export function MySecondFactorsPanel({ setUpNow = false, onSetUpChosen, onChange
   }
 
   const hasApp = factors.some((f) => f.kind === 'app');
-  const actions = !settingUp && !addingPasskey && !codes && data && !data.disabled && (
+  const actions = data && !data.disabled && (
     <HStack gap="2" wrap="wrap">
       {canPasskey && (
         <Button
@@ -149,7 +153,7 @@ export function MySecondFactorsPanel({ setUpNow = false, onSetUpChosen, onChange
           variant={factors.length ? 'secondary' : 'primary'}
           onClick={() => {
             setPasskeyName(t('passkeyNameDefault'));
-            setError(null);
+            setPasskeyError(null);
             setAddingPasskey(true);
           }}
           data-testid="passkey-add"
@@ -182,114 +186,66 @@ export function MySecondFactorsPanel({ setUpNow = false, onSetUpChosen, onChange
           </Text>
         )}
 
-        {settingUp && (
-          <AppSetup
-            start={() => request<AppEnrolmentDto>('/me/second-factors/app', { method: 'POST' })}
-            confirm={confirmCode}
-            onCancel={() => setSettingUp(false)}
-            onDone={(made) => {
-              setSettingUp(false);
-              notify.success(t('setup.done'));
-              setCodes(made);
-              void mine.reload();
-              onChange?.();
-            }}
-          />
-        )}
-
-        {addingPasskey && (
-          <form
-            onSubmit={(e) => {
-              e.preventDefault();
-              void addPasskey();
-            }}
-            data-testid="passkey-add-form"
-          >
-            <Stack gap="field" maxW="md">
-              <Text color="fg.muted" textStyle="body.sm">
-                {t('passkeyHint')}
-              </Text>
-              <Field label={t('passkeyName')}>
-                <Input value={passkeyName} maxLength={64} autoFocus onChange={(e) => setPasskeyName(e.target.value)} data-testid="passkey-name" />
-              </Field>
-              <HStack>
-                <Button type="submit" loading={busy} data-testid="passkey-create">
-                  {t('passkeyCreate')}
-                </Button>
-                <Button variant="secondary" onClick={() => setAddingPasskey(false)} disabled={busy}>
-                  {t('cancel')}
-                </Button>
-              </HStack>
-            </Stack>
-          </form>
-        )}
-
-        {codes && <RecoveryCodes codes={codes} onSaved={() => setCodes(null)} />}
-
-        {!settingUp && !addingPasskey && !codes && (
-          <>
-            <DataTable
-              aria-label={t('title')}
-              size="sm"
-              rows={data?.factors}
-              loading={mine.loading}
-              skeletonRows={1}
-              getRowId={(f) => f.id}
-              empty={t('none')}
-              columns={[
-                {
-                  id: 'kind',
-                  header: t('title'),
-                  cell: (f) =>
-                    f.kind === 'passkey' ? (
-                      <Stack gap="0">
-                        <Text fontWeight="medium">{f.name || t('kinds.passkey')}</Text>
-                        <Text textStyle="caption" color="fg.muted">
-                          {f.provider ? `${t('kinds.passkey')} · ${f.provider}` : t('kinds.passkey')}
-                        </Text>
-                      </Stack>
-                    ) : (
-                      <Text fontWeight="medium">{t(`kinds.${f.kind}`)}</Text>
-                    ),
-                },
-                { id: 'added', header: t('added'), nowrap: true, cell: (f) => fmt.dateTime(f.createdAt) },
-                { id: 'used', header: t('lastUsed'), nowrap: true, cell: (f) => (f.lastUsedAt ? fmt.dateTime(f.lastUsedAt) : t('never')) },
-                {
-                  id: 'remove',
-                  header: '',
-                  cell: (f) => (
-                    <HStack gap="2" justify="flex-end">
-                      {f.kind === 'passkey' && (
-                        <Button
-                          size="sm"
-                          variant="ghost"
-                          onClick={() => {
-                            setNewName(f.name ?? '');
-                            setRenaming(f);
-                          }}
-                        >
-                          {t('rename')}
-                        </Button>
-                      )}
-                      <Button size="sm" variant="secondary" onClick={() => void remove(f)}>
-                        {t('remove')}
-                      </Button>
-                    </HStack>
-                  ),
-                },
-              ]}
-            />
-            {factors.length > 0 && (
-              <HStack justify="space-between" wrap="wrap" gap="2">
-                <Text textStyle="body.sm" color="fg.muted" data-testid="recovery-left">
-                  {t('recoveryLeft', { count: num(data?.recoveryCodesLeft ?? 0) })}
-                </Text>
-                <Button size="sm" variant="secondary" onClick={() => void renew()}>
-                  {t('renew')}
-                </Button>
-              </HStack>
-            )}
-          </>
+        <DataTable
+          aria-label={t('title')}
+          size="sm"
+          rows={data?.factors}
+          loading={mine.loading}
+          skeletonRows={1}
+          getRowId={(f) => f.id}
+          empty={t('none')}
+          columns={[
+            {
+              id: 'kind',
+              header: t('title'),
+              cell: (f) =>
+                f.kind === 'passkey' ? (
+                  <Stack gap="0">
+                    <Text fontWeight="medium">{f.name || t('kinds.passkey')}</Text>
+                    <Text textStyle="caption" color="fg.muted">
+                      {f.provider ? `${t('kinds.passkey')} · ${f.provider}` : t('kinds.passkey')}
+                    </Text>
+                  </Stack>
+                ) : (
+                  <Text fontWeight="medium">{t(`kinds.${f.kind}`)}</Text>
+                ),
+            },
+            { id: 'added', header: t('added'), nowrap: true, cell: (f) => fmt.dateTime(f.createdAt) },
+            { id: 'used', header: t('lastUsed'), nowrap: true, cell: (f) => (f.lastUsedAt ? fmt.dateTime(f.lastUsedAt) : t('never')) },
+            {
+              id: 'remove',
+              header: '',
+              cell: (f) => (
+                <HStack gap="2" justify="flex-end">
+                  {f.kind === 'passkey' && (
+                    <Button
+                      size="sm"
+                      variant="ghost"
+                      onClick={() => {
+                        setNewName(f.name ?? '');
+                        setRenaming(f);
+                      }}
+                    >
+                      {t('rename')}
+                    </Button>
+                  )}
+                  <Button size="sm" variant="secondary" onClick={() => void remove(f)}>
+                    {t('remove')}
+                  </Button>
+                </HStack>
+              ),
+            },
+          ]}
+        />
+        {factors.length > 0 && (
+          <HStack justify="space-between" wrap="wrap" gap="2">
+            <Text textStyle="body.sm" color="fg.muted" data-testid="recovery-left">
+              {t('recoveryLeft', { count: num(data?.recoveryCodesLeft ?? 0) })}
+            </Text>
+            <Button size="sm" variant="secondary" onClick={() => void renew()}>
+              {t('renew')}
+            </Button>
+          </HStack>
         )}
       </Stack>
       <FormDialog
@@ -304,6 +260,34 @@ export function MySecondFactorsPanel({ setUpNow = false, onSetUpChosen, onChange
           <Input value={newName} maxLength={64} required onChange={(e) => setNewName(e.target.value)} data-testid="passkey-rename" />
         </Field>
       </FormDialog>
+      <FormDialog
+        open={addingPasskey}
+        onOpenChange={(open) => !open && !busy && setAddingPasskey(false)}
+        title={t('addPasskey')}
+        description={t('passkeyHint')}
+        submitLabel={t('passkeyCreate')}
+        onSubmit={addPasskey}
+        busy={busy}
+        error={passkeyError}
+      >
+        <Field label={t('passkeyName')}>
+          <Input value={passkeyName} maxLength={64} autoFocus onChange={(e) => setPasskeyName(e.target.value)} data-testid="passkey-name" />
+        </Field>
+      </FormDialog>
+      <AppSetupDialog
+        open={settingUp}
+        first={factors.length === 0}
+        start={() => request<AppEnrolmentDto>('/me/second-factors/app', { method: 'POST' })}
+        confirm={confirmCode}
+        onCancel={() => setSettingUp(false)}
+        onDone={() => {
+          setSettingUp(false);
+          notify.success(factors.length === 0 ? t('setup.turnedOn') : t('setup.done'));
+          void mine.reload();
+          onChange?.();
+        }}
+      />
+      <RecoveryCodesDialog codes={codes} onSaved={() => setCodes(null)} />
     </Panel>
   );
 }

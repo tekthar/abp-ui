@@ -92,13 +92,18 @@ A person's own, for the host's page about them:
 
 | Screen | Props | For |
 |---|---|---|
-| `MySecondFactorsPanel` | `setUpNow`, `onSetUpChosen`, `onChange` | their passkeys and authenticator apps, recovery codes; adding a passkey (the foundation's `createPasskey`), setting up an app, removing one, renaming a passkey. Each change is a step-up the foundation's dialog asks. `setUpNow` starts the app's setup at once (signing in sent them there); `onChange` tells the host their factors changed |
+| `MySecondFactorsPanel` | `setUpNow`, `onSetUpChosen`, `onChange` | their passkeys and authenticator apps, recovery codes; adding a passkey (the foundation's `createPasskey`), setting up an app, removing one, renaming a passkey, each in a dialog. Setting up a first factor counts two steps (the app, then its recovery codes); recovery codes show once, in a dialog left only by "I've saved them". Each change is a step-up the foundation's dialog asks. `setUpNow` opens the app's setup at once (signing in sent them there); `onChange` tells the host their factors changed |
 | `StrongFactorBanner` | `strongFactor`, `setUpHref` | a site admin required to have a strong factor who has none yet: by when, and a link to set one up |
 
-`AppSetup`, `RecoveryCodes` and `CodeInput` are exported for a host's sign-in, which sets up a factor the same way.
+`AppSetup`, `RecoveryCodes` and `CodeInput` are exported for a host's sign-in, which sets up a factor the same way, and
+`AppSetupDialog` and `RecoveryCodesDialog` for one that wants them in a dialog. Their parts are exported for a host's own
+layout: `useAppSetup` and `AppSetupFields` (the QR code, the key and the first code), and `RecoveryCodesList` and
+`useRecoveryCodesFile` (the codes, and copying or downloading them).
 
 The panels the pages are made of are exported too, for a host's own pages: `AccountEmailsPanel` (`base` is `/accounts/{id}`
-for an admin or `/me` for the person), `AccountNameEditor`, `AccountSecondFactorPanel`, `MergesPanel`, `GroupTree`,
+for an admin or `/me` for the person; removing an address asks first, and the person may send the link again to one
+still waiting for it, which needs **AbpGuard.HttpApi 0.10.0**), `AccountNameEditor` (Change opens a dialog),
+`AccountSecondFactorPanel`, `MergesPanel`, `GroupTree`,
 `GroupTwoFactorPanel`, and `DirectoryForm`. A host that keeps its own lists (one with saved views, say) makes and
 quick-edits accounts with `AccountDialog` (`editing` is `{ mode: 'create' }` or `{ mode: 'edit', id }`), invites with
 `InviteDialog`, and gives its rows `useAccountMenu` (the menu's entries for a row, and the `confirm` to render once,

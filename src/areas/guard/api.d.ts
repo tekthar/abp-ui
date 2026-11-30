@@ -133,6 +133,9 @@ export interface paths {
                     Sorting?: string;
                     SkipCount?: number | string;
                     MaxResultCount?: number | string;
+                    Columns?: string[];
+                    Headers?: string[];
+                    Separator?: string;
                 };
                 header?: never;
                 path?: never;
@@ -1207,6 +1210,45 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/guard/me/emails/{emailId}/resend": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    emailId: string;
+                };
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description OK */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "text/plain": components["schemas"]["AccountEmailsDto"];
+                        "application/json": components["schemas"]["AccountEmailsDto"];
+                        "text/json": components["schemas"]["AccountEmailsDto"];
+                    };
+                };
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/guard/me/emails/{emailId}": {
         parameters: {
             query?: never;
@@ -2155,7 +2197,24 @@ export interface paths {
                 };
             };
         };
-        delete?: never;
+        delete: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description OK */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+            };
+        };
         options?: never;
         head?: never;
         patch?: never;
@@ -2725,6 +2784,9 @@ export interface paths {
                     Sorting?: string;
                     SkipCount?: number | string;
                     MaxResultCount?: number | string;
+                    Columns?: string[];
+                    Headers?: string[];
+                    Separator?: string;
                 };
                 header?: never;
                 path?: never;
@@ -3946,6 +4008,140 @@ export interface paths {
                 header?: never;
                 path: {
                     roleId: string;
+                    grantId: string;
+                };
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description OK */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+            };
+        };
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/guard/scopes/{scopeKey}/members": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    scopeKey: string;
+                };
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description OK */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "text/plain": components["schemas"]["ScopeMembersDto"];
+                        "application/json": components["schemas"]["ScopeMembersDto"];
+                        "text/json": components["schemas"]["ScopeMembersDto"];
+                    };
+                };
+            };
+        };
+        put?: never;
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    scopeKey: string;
+                };
+                cookie?: never;
+            };
+            requestBody: {
+                content: {
+                    "application/json": components["schemas"]["AddScopeMemberInput"];
+                    "text/json": components["schemas"]["AddScopeMemberInput"];
+                    "application/*+json": components["schemas"]["AddScopeMemberInput"];
+                };
+            };
+            responses: {
+                /** @description OK */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "text/plain": components["schemas"]["ScopeMemberDto"];
+                        "application/json": components["schemas"]["ScopeMemberDto"];
+                        "text/json": components["schemas"]["ScopeMemberDto"];
+                    };
+                };
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/guard/scopes/{scopeKey}/members/{grantId}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    scopeKey: string;
+                    grantId: string;
+                };
+                cookie?: never;
+            };
+            requestBody: {
+                content: {
+                    "application/json": components["schemas"]["ChangeScopeMemberInput"];
+                    "text/json": components["schemas"]["ChangeScopeMemberInput"];
+                    "application/*+json": components["schemas"]["ChangeScopeMemberInput"];
+                };
+            };
+            responses: {
+                /** @description OK */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "text/plain": components["schemas"]["ScopeMemberDto"];
+                        "application/json": components["schemas"]["ScopeMemberDto"];
+                        "text/json": components["schemas"]["ScopeMemberDto"];
+                    };
+                };
+            };
+        };
+        post?: never;
+        delete: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    scopeKey: string;
                     grantId: string;
                 };
                 cookie?: never;
@@ -5783,6 +5979,51 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/guard/me/tokens/{id}/regenerate": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    id: string;
+                };
+                cookie?: never;
+            };
+            requestBody?: {
+                content: {
+                    "application/json": null | components["schemas"]["RegenerateTokenInput"];
+                    "text/json": null | components["schemas"]["RegenerateTokenInput"];
+                    "application/*+json": null | components["schemas"]["RegenerateTokenInput"];
+                };
+            };
+            responses: {
+                /** @description OK */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "text/plain": components["schemas"]["NewPersonalTokenDto"];
+                        "application/json": components["schemas"]["NewPersonalTokenDto"];
+                        "text/json": components["schemas"]["NewPersonalTokenDto"];
+                    };
+                };
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/guard/tokens": {
         parameters: {
             query?: never;
@@ -6164,6 +6405,15 @@ export interface components {
             /** Format: uuid */
             groupId: null | string;
         };
+        AddScopeMemberInput: {
+            roleKey: string;
+            principalType: string;
+            /** Format: uuid */
+            principalId: null | string;
+            /** Format: date-time */
+            validUntil: null | string;
+            details: null | components["schemas"]["JsonObject"];
+        };
         AdminsStrongFactorDto: {
             required: boolean;
             /** Format: int32 */
@@ -6215,6 +6465,12 @@ export interface components {
         ChangeAnonymousRoleInput: {
             /** Format: uuid */
             roleId: string;
+        };
+        ChangeScopeMemberInput: {
+            roleKey: string;
+            /** Format: date-time */
+            validUntil: null | string;
+            details: null | components["schemas"]["JsonObject"];
         };
         CodeSentDto: {
             method: string;
@@ -6699,6 +6955,8 @@ export interface components {
             access: string;
             /** Format: date-time */
             grantedAt: null | string;
+            /** Format: date-time */
+            lastUsedAt?: null | string;
         };
         OutsideDataExportInput: {
             email: null | string;
@@ -6913,6 +7171,10 @@ export interface components {
         RecoveryCodesDto: {
             recoveryCodes: string[];
         };
+        RegenerateTokenInput: {
+            /** Format: int32 */
+            days: null | number | string;
+        };
         ReorderInput: {
             directoryIds: string[];
         };
@@ -6966,6 +7228,35 @@ export interface components {
             descriptions?: {
                 [key: string]: string;
             };
+        };
+        ScopeMemberDto: {
+            /** Format: uuid */
+            grantId: string;
+            roleKey: string;
+            roleName: string;
+            principalType: string;
+            /** Format: uuid */
+            principalId: string;
+            principalName: string;
+            /** Format: date-time */
+            validUntil: null | string;
+            /** Format: date-time */
+            createdAt: string;
+            details: null | components["schemas"]["JsonObject"];
+        };
+        ScopeMembersDto: {
+            scopeKey: string;
+            label: string;
+            members: components["schemas"]["ScopeMemberDto"][];
+            roles: components["schemas"]["ScopeRoleDto"][];
+            canEdit: boolean;
+        };
+        ScopeRoleDto: {
+            key: string;
+            name: string;
+            description: null | string;
+            subjects: string[];
+            mayGive: boolean;
         };
         SecondFactorConfirmInput: {
             code: null | string;
