@@ -14,6 +14,15 @@
   in the browser.
 - The export dialog takes any list's columns and rows (`{ id, label }`, `{ id, values }`), not only a query's.
   `ExportMenu` takes `formats`: with one, it's a plain Export button that opens it, with no menu of one item.
+- The Group button, in `QueryableList` and `ListToolbar`, is named by what it shows ("Group: Status"), so a screen
+  reader hears the list's grouping. An export cancelled while its file was written no longer says the file is ready.
+- `useListColumns` reads the reader's columns before the browser paints, so a list opened in the app never shows the
+  default columns first. A page drawn on the server shows the defaults while its rows load.
+- guard › Accounts and Groups on `ListToolbar`: Sort, Group (Accounts by status or directory, Groups by kind or
+  directory, each group with its count), the columns each reader picks (kept in this browser as `guard.accounts` and
+  `guard.groups`), and Export, which asks AbpGuard for every row or what the list finds, with the columns shown, their
+  headers in the reader's language and the CSV's separator. The export's choices need AbpGuard 0.10.0; an older server
+  sends its default file.
 
 ## 0.2.0-next.49
 

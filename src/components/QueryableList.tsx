@@ -490,7 +490,7 @@ export function QueryableList({
           <HStack gap="2" wrap="wrap">
             <Menu.Root positioning={{ placement: 'bottom-end' }}>
               <Menu.Trigger asChild>
-                <Button size="sm" variant="secondary" aria-label={labels.groupBy} disabled={groupable.length === 0}>
+                <Button size="sm" variant="secondary" disabled={groupable.length === 0}>
                   <Rows3 />
                   <Text as="span" color="fg.muted" fontWeight="normal">{labels.group}</Text>
                   {groupLabel ?? labels.noGrouping}

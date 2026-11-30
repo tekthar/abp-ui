@@ -1,6 +1,7 @@
 import { useState, type ChangeEvent, type FormEvent } from 'react';
 import { chakra, HStack, Input, SimpleGrid, Stack, Text } from '@chakra-ui/react';
 import {
+  abpExportParams,
   Button,
   DataTable,
   EMPTY_VALUE,
@@ -9,6 +10,7 @@ import {
   Field,
   InlineAlert,
   ListFooter,
+  ListToolbar,
   notify,
   PageHeader,
   Panel,
@@ -16,11 +18,14 @@ import {
   RowMenu,
   SearchInput,
   SelectField,
+  useApiDownload,
   useApiQuery,
   useAreaListSource,
   useAreaRequest,
   useCan,
   useFormatters,
+  useListColumns,
+  useListGrouping,
   useListState,
   useNavigate,
   type DataTableColumn,
@@ -28,6 +33,7 @@ import {
 } from '@abpjs/ui';
 import { AccountDialog, InviteDialog, useAccountMenu, type AccountEditing } from './AccountDialog';
 import { DuplicatesPanel } from './DuplicatesPanel';
+import { ACCOUNT_EXPORT_COLUMNS, accountCells } from './exportRules';
 import { useWrittenName } from './names';
 import { guardRoutes, type GuardRoutes } from './routes';
 import { AccountStatusPill } from './status';
@@ -38,6 +44,9 @@ import type { AccountDto, AccountStatus, DirectoryDto } from './types';
 const INTERNAL_DIRECTORY = '00000000-0000-0000-0000-00000000d001';
 
 const STATUSES: AccountStatus[] = ['Active', 'Inactive', 'Locked'];
+
+/** How the list's columns map onto AbpGuard's paging: the last sign-in sorts by its field. */
+const LIST_OPTIONS = { sortFields: { lastSignIn: 'lastLoginAt' } };
 
 export interface AccountsScreenProps {
   routes?: GuardRoutes;
@@ -61,7 +70,8 @@ export function AccountsScreen({ routes = guardRoutes(), source }: AccountsScree
   const can = useCan();
   const navigate = useNavigate();
   const admin = can('guard.site.admin');
-  const served = useAreaListSource<AccountDto>('guard', '/accounts/page', { sortFields: { lastSignIn: 'lastLoginAt' } });
+  const served = useAreaListSource<AccountDto>('guard', '/accounts/page', LIST_OPTIONS);
+  const download = useApiDownload('guard');
   const list = useListState(source ?? served, { initial: { sort: { columnId: 'username', direction: 'asc' } } });
   const [editing, setEditing] = useState<AccountEditing | null>(null);
   const [inviting, setInviting] = useState(false);
@@ -132,7 +142,7 @@ export function AccountsScreen({ routes = guardRoutes(), source }: AccountsScree
           EMPTY_VALUE
         ),
     },
-    { id: 'directory', header: tc('directory'), cell: (a) => a.directoryName },
+    { id: 'directory', header: tc('directory'), sortValue: (a) => a.directoryName, cell: (a) => a.directoryName },
     { id: 'status', header: tc('status'), sortValue: (a) => a.status, cell: (a) => <AccountStatusPill status={a.status} />, skeleton: 'pill' },
     {
       id: 'lastSignIn',
@@ -157,6 +167,20 @@ export function AccountsScreen({ routes = guardRoutes(), source }: AccountsScree
       cell: (a) => <RowMenu label={t('menuLabel', { name: a.username })} items={rows.menu(a)} />,
     },
   ];
+  const names: Record<string, string> = {
+    username: tc('username'),
+    displayName: tc('displayName'),
+    email: tc('email'),
+    directory: tc('directory'),
+    status: tc('status'),
+    lastSignIn: tc('lastSignIn'),
+    createdAt: tc('createdAt'),
+  };
+  const shown = useListColumns(columns, { labels: names, always: ['username', 'actions'], storageKey: 'guard.accounts' });
+  const grouping = useListGrouping(list, {
+    of: (a, by) => (by === 'status' ? a.status : a.directoryId),
+    label: (g, by) => (by === 'status' ? ts(g.key) : g.label),
+  });
 
   return (
     <>
@@ -177,7 +201,21 @@ export function AccountsScreen({ routes = guardRoutes(), source }: AccountsScree
       <Stack gap="section">
         <Stack gap="field">
           <InlineAlert tone="danger">{rows.error}</InlineAlert>
-          <HStack gap="2" wrap="wrap">
+          <ListToolbar
+            list={list}
+            sort={(['username', 'displayName', 'email', 'directory', 'status', 'lastSignIn'] as const).map((id) => ({ id, label: names[id] }))}
+            groups={[
+              { id: 'status', label: tc('status') },
+              { id: 'directory', label: tc('directory') },
+            ]}
+            columns={shown}
+            export={{
+              fields: ACCOUNT_EXPORT_COLUMNS.map((id) => ({ id, label: names[id] })),
+              getRowId: (a) => a.id,
+              cells: accountCells,
+              run: (choice, signal) => download(`/accounts/export?${abpExportParams(list.query, choice, LIST_OPTIONS)}`, { signal }, 'accounts.csv'),
+            }}
+          >
             <SearchInput
               size="sm"
               maxW="sm"
@@ -188,17 +226,18 @@ export function AccountsScreen({ routes = guardRoutes(), source }: AccountsScree
             />
             <SelectField
               size="sm"
-              maxW="12rem"
+              width="12rem"
               aria-label={tc('status')}
               value={list.query.filters.status ?? ''}
               onChange={(e) => list.setFilter('status', e.target.value || null)}
               options={[{ value: '', label: t('allStatuses') }, ...STATUSES.map((s) => ({ value: s, label: ts(s) }))]}
             />
-          </HStack>
+          </ListToolbar>
           <Panel flush>
             <DataTable
               aria-label={t('title')}
-              columns={columns}
+              columns={shown.columns}
+              grouping={grouping}
               getRowId={(a) => a.id}
               empty={
                 filtered ? (

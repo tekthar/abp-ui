@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useMemo, useState } from 'react';
+import { useCallback, useLayoutEffect, useMemo, useState } from 'react';
 import type { DataTableColumn } from '../components/DataTable';
 import { columnsToKeep, loadColumns, mergeColumns, saveColumns, tableColumns, type ColumnStorage, type StoredColumns } from './columns';
 
@@ -57,8 +57,9 @@ export function useListColumns<T>(all: DataTableColumn<T>[], options: ListColumn
   const hiddenKey = (options.hidden ?? []).join('|');
   const [kept, setKept] = useState<StoredColumns | null>(null);
 
-  // Read after the first draw, so a page drawn on the server and in the browser start the same.
-  useEffect(() => {
+  // Read after the first draw, so a page drawn on the server and in the browser start the same; in a layout effect,
+  // so the reader's columns are in place before the browser paints and the defaults never flash.
+  useLayoutEffect(() => {
     if (storageKey && value === undefined) setKept(loadColumns(browserStorage(), storageName(storageKey)));
   }, [storageKey, value === undefined]); // eslint-disable-line react-hooks/exhaustive-deps
 

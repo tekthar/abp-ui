@@ -330,6 +330,7 @@
   "common.groups": "المجموعات",
   "common.inactive": "غير نشط",
   "common.lastSignIn": "آخر تسجيل دخول",
+  "common.createdAt": "تاريخ الإنشاء",
   "common.membership": "العضوية",
   "common.name": "الاسم",
   "common.nested": "متداخلة",

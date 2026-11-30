@@ -13,6 +13,9 @@ export interface ListGroupingOptions<T> {
   label?: (group: ListGroup, groupBy: string) => ReactNode;
 }
 
+/** No group folded: one Set for every draw, so the grouping handed to the table holds still. */
+const NONE: ReadonlySet<string> = new Set<string>();
+
 function fill(template: string, values: Record<string, string>): string {
   return template.replace(/\{(\w+)\}/g, (_, k: string) => values[k] ?? `{${k}}`);
 }
@@ -27,7 +30,7 @@ export function useListGrouping<T>(list: ListState<T>, options: ListGroupingOpti
   const groupBy = list.query.groupBy;
   const [folded, setFolded] = useState<{ by: string | null; keys: Set<string> }>({ by: null, keys: new Set() });
   // Another grouping starts unfolded.
-  const keys = folded.by === groupBy ? folded.keys : new Set<string>();
+  const keys: ReadonlySet<string> = folded.by === groupBy ? folded.keys : NONE;
   const onFold = useCallback(
     (group: string) =>
       setFolded((f) => {

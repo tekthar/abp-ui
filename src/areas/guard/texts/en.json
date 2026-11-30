@@ -330,6 +330,7 @@
   "common.groups": "Groups",
   "common.inactive": "Inactive",
   "common.lastSignIn": "Last sign-in",
+  "common.createdAt": "Created",
   "common.membership": "Membership",
   "common.name": "Name",
   "common.nested": "Nested",

@@ -15,6 +15,11 @@ The types in `api.d.ts` are generated from abp-guard's own document (`docs/opena
 npx openapi-typescript@7.10.1 ../abp-guard/docs/openapi/abpguard.json -o src/areas/guard/api.d.ts
 ```
 
+The lists' toolbar (`ListToolbar`) groups through `/accounts/page` and `/groups/page`'s `groupBy` (0.9.0) and exports
+through `/accounts/export` and `/groups/export` with the reader's columns, headers in their language and separator, which
+**AbpGuard.HttpApi 0.10.0** takes; an older server ignores them and writes every column, comma-separated. An export is a
+step-up, as AbpGuard asks it.
+
 ## What the host gives
 
 - `paths.guard`: where it serves AbpGuard.HttpApi, such as `/api/guard`.
@@ -73,10 +78,10 @@ English words unless `titles` gives the host's.
 
 | Screen | Props | Page |
 |---|---|---|
-| `AccountsScreen` | `routes`, `source` | the accounts, searched, filtered by status, sorted, a page at a time; an internal account made, invitations, and an account quick-edited, in `AccountDialog` and `InviteDialog`; each row's menu; `DuplicatesPanel` |
+| `AccountsScreen` | `routes`, `source` | the accounts, searched, filtered by status, sorted, grouped by status or directory, a page at a time, with the columns the reader picks (kept in their browser) and an export; an internal account made, invitations, and an account quick-edited, in `AccountDialog` and `InviteDialog`; each row's menu; `DuplicatesPanel` |
 | `AccountScreen` | `id`, `routes` | an account: name, addresses, second factor, identities, groups, merges; lock, unlock, merge |
 | `MergeScreen` | `id`, `into`, `routes` | merging an account into another: what moves first, then the merge |
-| `GroupsScreen` | `routes`, `source` | the groups, searched, filtered by directory and kind; a group or an organization made, and one made here quick-edited, in `GroupDialog`; each row's menu |
+| `GroupsScreen` | `routes`, `source` | the groups, searched, filtered by directory and kind, grouped by kind or directory, with the columns the reader picks and an export; a group or an organization made, and one made here quick-edited, in `GroupDialog`; each row's menu |
 | `GroupScreen` | `id`, `routes` | a group: names, members, parents, nested groups (`GroupTree`), second factor, organization, everyone in it |
 | `DirectoriesScreen` | `routes` | the directories in order: adding, reordering, syncing |
 | `DirectoryScreen` | `id`, `routes` | a directory: its settings, a connection test and a test sign-in, syncs |

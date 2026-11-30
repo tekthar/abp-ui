@@ -90,7 +90,9 @@ export function ListToolbar<T>({ list, children, sort, groups, columns, export: 
     const headers = choice.columns.map((id) => exportFields.find((f) => f.id === id)?.label ?? id);
     try {
       await exporting.run({ ...choice, headers }, controller.signal);
-      toaster.update(toast, { type: 'success', title: labels.exportReady ?? 'Your file is ready', action: undefined });
+      // A run that ignored the reader's Cancel still finishes: the file isn't theirs to wait for any more.
+      if (controller.signal.aborted) toaster.dismiss(toast);
+      else toaster.update(toast, { type: 'success', title: labels.exportReady ?? 'Your file is ready', action: undefined });
     } catch (e) {
       toaster.dismiss(toast);
       if (!controller.signal.aborted) notify.error(labels.exportFailed, errorText(e));
@@ -136,7 +138,7 @@ export function ListToolbar<T>({ list, children, sort, groups, columns, export: 
           {groups && groups.length > 0 && (
             <Menu.Root positioning={{ placement: 'bottom-end' }}>
               <Menu.Trigger asChild>
-                <Button size="sm" variant="secondary" aria-label={labels.groupBy}>
+                <Button size="sm" variant="secondary">
                   <Rows3 />
                   <Text as="span" color="fg.muted" fontWeight="normal">
                     {labels.group}

@@ -2,6 +2,7 @@ import { useState, type FormEvent } from 'react';
 import { chakra, HStack, Input, SimpleGrid, Stack, Text } from '@chakra-ui/react';
 import { ExternalLink, Pencil, Trash2, Users } from 'lucide-react';
 import {
+  abpExportParams,
   AppLink,
   Button,
   DataTable,
@@ -11,6 +12,7 @@ import {
   Field,
   InlineAlert,
   ListFooter,
+  ListToolbar,
   notify,
   PageHeader,
   Panel,
@@ -20,10 +22,13 @@ import {
   StatusPill,
   TranslatedInput,
   useApiAction,
+  useApiDownload,
   useApiQuery,
   useAreaListSource,
   useAreaRequest,
   useCan,
+  useListColumns,
+  useListGrouping,
   useListState,
   useNavigate,
   type DataTableColumn,
@@ -31,6 +36,7 @@ import {
   type RowMenuEntry,
 } from '@abpjs/ui';
 import { fromNamesValue, splitList } from '@abpjs/ui/rules';
+import { GROUP_EXPORT_COLUMNS, groupCells } from './exportRules';
 import { GroupDialog, GroupKindPill, useDeleteGroup, type GroupEditing } from './GroupDialog';
 import { canDelete, canEdit } from './groupRules';
 import { useWrittenName } from './names';
@@ -61,6 +67,7 @@ export function GroupsScreen({ routes = guardRoutes(), source }: GroupsScreenPro
   const admin = can('guard.site.admin');
   const dirs = useApiQuery<DirectoryDto[]>('guard', '/directories');
   const served = useAreaListSource<GroupDto>('guard', '/groups/page');
+  const download = useApiDownload('guard');
   const list = useListState(source ?? served, { initial: { sort: { columnId: 'name', direction: 'asc' } } });
   const deleteGroup = useDeleteGroup();
   const action = useApiAction();
@@ -154,6 +161,20 @@ export function GroupsScreen({ routes = guardRoutes(), source }: GroupsScreenPro
       cell: (g) => <RowMenu label={t('menuLabel', { name: written(g.name, g.names) })} items={menu(g)} />,
     },
   ];
+  const names: Record<string, string> = {
+    name: tc('name'),
+    kind: t('kind'),
+    description: tc('description'),
+    directory: tc('directory'),
+    source: tc('source'),
+    members: t('directMembers'),
+    memberGroups: t('memberGroups'),
+  };
+  const shown = useListColumns(columns, { labels: names, always: ['name', 'actions'], storageKey: 'guard.groups' });
+  const grouping = useListGrouping(list, {
+    of: (g, by) => (by === 'kind' ? g.kind : g.directoryId),
+    label: (g, by) => (by === 'kind' ? t(`kinds.${g.key}`) : g.label),
+  });
 
   return (
     <>
@@ -170,7 +191,21 @@ export function GroupsScreen({ routes = guardRoutes(), source }: GroupsScreenPro
       />
       <Stack gap="field">
         <InlineAlert tone="danger">{action.error}</InlineAlert>
-        <HStack gap="2" wrap="wrap">
+        <ListToolbar
+          list={list}
+          sort={(['name', 'kind', 'directory'] as const).map((id) => ({ id, label: names[id] }))}
+          groups={[
+            { id: 'kind', label: t('kind') },
+            { id: 'directory', label: tc('directory') },
+          ]}
+          columns={shown}
+          export={{
+            fields: GROUP_EXPORT_COLUMNS.map((id) => ({ id, label: names[id] })),
+            getRowId: (g) => g.id,
+            cells: groupCells,
+            run: (choice, signal) => download(`/groups/export?${abpExportParams(list.query, choice)}`, { signal }, 'groups.csv'),
+          }}
+        >
           <SearchInput
             size="sm"
             maxW="sm"
@@ -195,11 +230,12 @@ export function GroupsScreen({ routes = guardRoutes(), source }: GroupsScreenPro
             onChange={(e) => list.setFilter('kind', e.target.value || null)}
             options={[{ value: '', label: t('kind') }, ...KINDS.map((k) => ({ value: k, label: t(`kinds.${k}`) }))]}
           />
-        </HStack>
+        </ListToolbar>
         <Panel flush>
           <DataTable
             aria-label={t('title')}
-            columns={columns}
+            columns={shown.columns}
+            grouping={grouping}
             getRowId={(g) => g.id}
             empty={
               filtered ? (
