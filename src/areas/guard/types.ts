@@ -84,3 +84,16 @@ export type OAuthGrantDto = Schemas['OAuthGrantDto'];
 export type OAuthAppDto = Schemas['OAuthAppDto'];
 export type NewOAuthAppDto = Schemas['NewOAuthAppDto'];
 export type OAuthClientDto = Schemas['OAuthClientDto'];
+/** The site's security log (`/security-events`), a page of it, and the security feed with its secret, a test send and an alert. */
+export type SecurityEventDto = Schemas['SecurityEventDto'];
+export type SecurityEventPageDto = Schemas['SecurityEventPageDto'];
+export type SecurityFeedDto = Schemas['SecurityFeedDto'];
+export type SecurityFeedSecretDto = Schemas['SecurityFeedSecretDto'];
+export type SecurityAlertDto = Schemas['SecurityAlert'];
+/** What sending the feed's queued events answered: how many went, and the feed after. */
+export interface SecurityFeedSendDto {
+  sent: number;
+  feed: SecurityFeedDto;
+}
+/** The second-factor methods the site offers (`/security/second-factor`). */
+export type SecondFactorSettingsDto = Schemas['SecondFactorSettingsDto'];

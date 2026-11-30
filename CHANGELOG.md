@@ -1,5 +1,11 @@
 # Changelog
 
+## Unreleased
+
+- guard: site admins' security screens, moved from the product (extraction plan, round 2): `SecurityAudit` (the
+  security log, filtered, an entry's details, CSV), `useAuditLabel` and `AUDIT_KINDS`, `SecondFactorMethodsPanel`,
+  `SecurityFeedPanel` and `SecurityAlertsPanel`, with their words in English and Arabic.
+
 ## 0.2.0-next.61
 
 A prerelease under npm's `next` tag.

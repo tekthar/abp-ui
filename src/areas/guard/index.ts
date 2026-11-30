@@ -35,6 +35,9 @@ export { CountList, MergesPanel, useCountLabel, usePartLabel, type MergesPanelPr
 export { MergeScreen, type MergeScreenProps } from './MergeScreen';
 export { MySecondFactorsPanel, type MySecondFactorsPanelProps } from './MySecondFactorsPanel';
 export { describeAgent, MySessionsPanel, type MySessionsPanelProps } from './MySessionsPanel';
+export { SecondFactorMethodsPanel } from './SecondFactorMethodsPanel';
+export { AUDIT_KINDS, SecurityAudit, useAuditLabel, type SecurityAuditProps } from './SecurityAudit';
+export { SecurityAlertsPanel, SecurityFeedPanel } from './SecurityFeed';
 export { AdminAppsPanel, MyAppsPanel } from './OAuthApps';
 export { OAuthConsentForm, type OAuthConsentFormProps } from './OAuthConsentForm';
 export {
@@ -117,6 +120,13 @@ export type {
   SignUpSettingsDto,
   SignUpDirectoryDto,
   SignUpSettingsInput,
+  SecondFactorSettingsDto,
+  SecurityAlertDto,
+  SecurityEventDto,
+  SecurityEventPageDto,
+  SecurityFeedDto,
+  SecurityFeedSecretDto,
+  SecurityFeedSendDto,
   SessionsEndedDto,
   SyncRunDto,
   TestLoginResult,

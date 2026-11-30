@@ -106,6 +106,14 @@ A person's own, for the host's page about them:
 | `MyAppsPanel` | | the apps they've allowed to act for them, with what access and when last used; each can be taken back |
 | `StrongFactorBanner` | `strongFactor`, `setUpHref` | a site admin required to have a strong factor who has none yet: by when, and a link to set one up |
 
+For site admins' security pages: `SecurityAudit` (`account`, `kinds`) is the site's security log, newest first, filtered
+by kind and text, an entry opening with all it recorded, and what the filters keep downloading as CSV; `useAuditLabel`
+names an event type (a host names its own types in the texts `securityAudit.types.{type_with_underscores}`).
+`SecondFactorMethodsPanel` is which ways a code may be sent by (a host names its channels in
+`secondFactor.sender.{method}`). `SecurityFeedPanel` is the security log as a signed feed to a watching system, its
+secret shown once; `SecurityAlertsPanel` checks the alerts site admins are told now. Either hides itself where the site
+turned its feature off.
+
 `AdminAppsPanel` is the site's OAuth apps for site admins (MCP clients that registered themselves and apps made here,
 a confidential one's secret shown once). `OAuthConsentForm` is the consent page's form: give it the authorization
 request's `query`, and the host's `readScope` and `csrfCookie` when it renamed AbpGuard's (`api.read`, `guard_csrf`).
