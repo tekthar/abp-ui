@@ -97,3 +97,21 @@ export interface SecurityFeedSendDto {
 }
 /** The second-factor methods the site offers (`/security/second-factor`). */
 export type SecondFactorSettingsDto = Schemas['SecondFactorSettingsDto'];
+/** A text in English and Arabic, as the privacy screens' stores and rules name themselves. */
+export type LocalizedText = Schemas['LocalizedText'];
+/** What erasing someone would do (`/accounts/{id}/erasure/preview`), and a legal hold that stops it (`/privacy/holds`). */
+export type ErasurePreviewDto = Schemas['ErasurePreviewDto'];
+export type LegalHoldDto = Schemas['LegalHoldDto'];
+/** An erasure's state as the API sends it (its document says only `string`). */
+export type ErasureState = 'requested' | 'withdrawn' | 'declined' | 'running' | 'done';
+/** An erasure, or a person's request for one, with its state named. */
+export type ErasureDto = Schemas['ErasureDto'] & { state: ErasureState };
+/** Retention (`/privacy/retention`): each rule's period, and whether the periods are confirmed. */
+export type RetentionDto = Schemas['RetentionDto'];
+export type RetentionRuleDto = Schemas['RetentionRuleDto'];
+/** The privacy notice as anyone reads it (`/privacy-notice`), its versions for admins, and the person's consent (`/me/privacy`). */
+export type PrivacyNoticeDto = Schemas['PrivacyNoticeDto'];
+export type PrivacyNoticeVersionDto = Schemas['PrivacyNoticeVersionDto'];
+export type MyPrivacyDto = Schemas['MyPrivacyDto'];
+export type ConsentStoreDto = Schemas['ConsentStoreDto'];
+export type ConsentWithdrawalDto = Schemas['ConsentWithdrawalDto'];

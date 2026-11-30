@@ -21,10 +21,20 @@ export {
 } from './AccountDialog';
 export { accountActions, parseInvitees, type AccountRowAction, type AccountShape, type Invitee } from './accountRules';
 export { AnonymousScreen } from './AnonymousScreen';
+export { AccountDataExportButton, MyDataPanel, OutsideDataExportPanel } from './DataExport';
 export { DirectoriesScreen } from './DirectoriesScreen';
 export { DirectoryForm, DirectoryWarnings, type DirectoryFormProps } from './DirectoryForm';
 export { DirectoryScreen } from './DirectoryScreen';
 export { DuplicatesPanel } from './DuplicatesPanel';
+export {
+  EraseAccountButton,
+  ERASED_REASON,
+  ErasureAdminPanels,
+  MyErasurePanel,
+  type EraseAccountButtonProps,
+  type ErasureAdminPanelsProps,
+  type MyErasurePanelProps,
+} from './Erasure';
 export { GroupScreen, isSystemGroup, type GroupScreenProps } from './GroupScreen';
 export { CreateGroupPanel, GroupsScreen, type GroupsScreenProps } from './GroupsScreen';
 export { GroupDialog, GroupKindPill, useDeleteGroup, type GroupDialogProps, type GroupEditing } from './GroupDialog';
@@ -35,6 +45,22 @@ export { CountList, MergesPanel, useCountLabel, usePartLabel, type MergesPanelPr
 export { MergeScreen, type MergeScreenProps } from './MergeScreen';
 export { MySecondFactorsPanel, type MySecondFactorsPanelProps } from './MySecondFactorsPanel';
 export { describeAgent, MySessionsPanel, type MySessionsPanelProps } from './MySessionsPanel';
+export {
+  ACCEPT_NOTICE,
+  isNoticeRefusal,
+  MyPrivacyPanel,
+  NoticeAcceptance,
+  NoticeBody,
+  NoticeLink,
+  usePrivacyNotice,
+  type MyPrivacyPanelProps,
+  type NoticeAcceptanceProps,
+  type NoticeBodyProps,
+  type NoticeLinkProps,
+} from './Notice';
+export { PrivacyNoticeAdminPanels, type PrivacyNoticeAdminPanelsProps, type PrivacyStoreName } from './NoticeAdmin';
+export { PrivacyNoticePrompt, type PrivacyNoticePromptProps } from './NoticePrompt';
+export { RetentionPanel, type RetentionPanelProps } from './Retention';
 export { SecondFactorMethodsPanel } from './SecondFactorMethodsPanel';
 export { AUDIT_KINDS, SecurityAudit, useAuditLabel, type SecurityAuditProps } from './SecurityAudit';
 export { SecurityAlertsPanel, SecurityFeedPanel } from './SecurityFeed';
@@ -92,6 +118,8 @@ export type {
   AnonymousGrantDto,
   AppEnrolmentDto,
   ConnectionTestResult,
+  ConsentStoreDto,
+  ConsentWithdrawalDto,
   DirectoryDto,
   DirectoryInput,
   DirectorySettingDefinition,
@@ -99,14 +127,20 @@ export type {
   DuplicateDto,
   EffectiveGroupDto,
   EffectiveMemberDto,
+  ErasureDto,
+  ErasurePreviewDto,
+  ErasureState,
   GroupDetailDto,
   GroupDto,
   GroupMemberDto,
   GroupPage,
   GuardTypes,
   IdentityDto,
+  LegalHoldDto,
+  LocalizedText,
   MergeCountDto,
   MergePreviewDto,
+  MyPrivacyDto,
   MySecondFactorsDto,
   NewOAuthAppDto,
   NewPersonalTokenDto,
@@ -115,6 +149,10 @@ export type {
   OAuthGrantDto,
   PersonalTokenDto,
   PluginState,
+  PrivacyNoticeDto,
+  PrivacyNoticeVersionDto,
+  RetentionDto,
+  RetentionRuleDto,
   SecondFactorDto,
   SecondFactorSenderDto,
   SignUpSettingsDto,

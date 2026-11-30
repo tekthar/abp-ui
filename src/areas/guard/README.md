@@ -106,6 +106,18 @@ A person's own, for the host's page about them:
 | `MyAppsPanel` | | the apps they've allowed to act for them, with what access and when last used; each can be taken back |
 | `StrongFactorBanner` | `strongFactor`, `setUpHref` | a site admin required to have a strong factor who has none yet: by when, and a link to set one up |
 
+Privacy, the person's: `MyPrivacyPanel` (the notice they accepted, withdrawing consent), `MyDataPanel` (a copy of their
+data) and `MyErasurePanel` (asking for their account to be erased, or taking a waiting request back); `isService` hides
+what a service account has no use for. `PrivacyNoticePrompt` asks whoever is signed in to accept a new notice;
+`NoticeLink`, `NoticeBody` and `NoticeAcceptance` are its parts for a sign-up or portal form. The site admins':
+`PrivacyNoticeAdminPanels` (publishing the notice, consent withdrawals to handle; `stores` names the host's data
+stores), `RetentionPanel` (how long each kind of data is kept and sweeping now; `owners` orders the host's modules and
+`ownerNames` names its plugins), `ErasureAdminPanels` (requests, erasures, outside people's erasure, and legal holds on
+accounts and addresses), `AccountDataExportButton`, `EraseAccountButton` and `OutsideDataExportPanel`. A notice is
+drawn by the host's Markdown renderer in the slot `guard.markdown` (`{ source }`), as plain text without one. The words
+say "the site's privacy settings" and "their own account page"; a host with its own names for those pages gives the
+keys through its texts.
+
 For site admins' security pages: `SecurityAudit` (`account`, `kinds`) is the site's security log, newest first, filtered
 by kind and text, an entry opening with all it recorded, and what the filters keep downloading as CSV; `useAuditLabel`
 names an event type (a host names its own types in the texts `securityAudit.types.{type_with_underscores}`).

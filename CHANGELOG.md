@@ -1,5 +1,14 @@
 # Changelog
 
+## Unreleased
+
+- guard: the privacy screens, moved from the product (extraction plan, round 2): the person's `MyPrivacyPanel`,
+  `MyDataPanel` and `MyErasurePanel`; `PrivacyNoticePrompt` and the notice's parts (`NoticeLink`, `NoticeBody`,
+  `NoticeAcceptance`, `usePrivacyNotice`); the site admins' `PrivacyNoticeAdminPanels`, `RetentionPanel`,
+  `ErasureAdminPanels` (with AbpGuard's legal holds), `AccountDataExportButton`, `EraseAccountButton` and
+  `OutsideDataExportPanel`; a new slot `guard.markdown` for the notice's Markdown; their words in English and Arabic,
+  saying where things are without a host's page names.
+
 ## 0.2.0-next.62
 
 A prerelease under npm's `next` tag.
