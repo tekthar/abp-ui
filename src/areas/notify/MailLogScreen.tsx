@@ -65,9 +65,12 @@ export function MailLogScreen({ settingsHref, subjectHref }: MailLogScreenProps)
           />
         </HStack>
         <InlineAlert tone="danger">{page.error}</InlineAlert>
-        <Panel flush>
-          <MailLogTable rows={page.data?.items} loading={page.loading} showSubject subjectHref={subjectHref} onOpen={setOpen} />
-        </Panel>
+        {/* Refused or failed: only the reason, not a table that never arrives. */}
+        {!page.error && (
+          <Panel flush>
+            <MailLogTable rows={page.data?.items} loading={page.loading} showSubject subjectHref={subjectHref} onOpen={setOpen} />
+          </Panel>
+        )}
         {total > MAIL_LOG_PAGE && (
           <HStack justify="space-between">
             <Text textStyle="caption" color="fg.muted">

@@ -110,7 +110,8 @@ export function ConnectionsScreen({ scopeId, callbackHref = '/connections/callba
       data-testid="connections"
     >
       <InlineAlert tone="danger">{list.error}</InlineAlert>
-      <DataTable<Connection>
+      {/* Refused (a scope the person doesn't manage): only the reason, not a list that never arrives. */}
+      {!list.error && <DataTable<Connection>
         aria-label={t('title')}
         rows={list.data}
         loading={list.loading}
@@ -166,7 +167,7 @@ export function ConnectionsScreen({ scopeId, callbackHref = '/connections/callba
             ),
           },
         ]}
-      />
+      />}
       {editing && (
         <ConnectionDialog
           query={q}
