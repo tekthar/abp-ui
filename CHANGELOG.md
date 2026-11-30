@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.2.0-next.58
+
+A prerelease under npm's `next` tag.
+
+- notify › `MailMessageDialog` takes `load(id)`: a host reads the message from its own route (a record's mail, under the
+  record's rights) instead of the mail log's.
+
 ## 0.2.0-next.57
 
 A prerelease under npm's `next` tag.
