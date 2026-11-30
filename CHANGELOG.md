@@ -1,5 +1,11 @@
 # Changelog
 
+## Unreleased
+
+- guard › `ScopeMembersScreen`: the pickers fall back to `/accounts` and `/groups` only when the server has no
+  `members/candidates` route (a 405, or a 404 without AbpGuard's error body); AbpGuard's own 404, for a scope that has
+  gone, shows as the error it is.
+
 ## 0.2.0-next.54
 
 A prerelease under npm's `next` tag.

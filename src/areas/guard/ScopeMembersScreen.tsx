@@ -322,7 +322,9 @@ function AddMemberDialog({
     try {
       return await request<ScopeCandidatesDto>(`${base}/candidates?${new URLSearchParams({ search: text, type })}`);
     } catch (e) {
-      if (e instanceof AbpApiError && (e.status === 404 || e.status === 405)) {
+      // No such route: a 405, or a 404 without AbpGuard's error body (a proxy's). AbpGuard's own 404 (the scope has gone)
+      // is a real answer, shown as one, and so are a 403 and a 429.
+      if (e instanceof AbpApiError && (e.status === 405 || (e.status === 404 && e.code == null && /^404/.test(e.message)))) {
         older.current = true;
         return null;
       }
