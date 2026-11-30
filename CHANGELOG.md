@@ -1,6 +1,8 @@
 # Changelog
 
-## Unreleased
+## 0.2.0-next.50
+
+A prerelease under npm's `next` tag.
 
 - Lists: `ListToolbar`, a paged list's toolbar (`useListState`) as `QueryableList`'s is. The screen's search and filters
   come first, then Sort (beside the headers' own, the phone's way to sort), Group (a menu of what the list groups by),
