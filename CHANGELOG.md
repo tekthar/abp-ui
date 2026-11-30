@@ -1,6 +1,8 @@
 # Changelog
 
-## Unreleased
+## 0.2.0-next.69
+
+A prerelease under npm's `next` tag.
 
 - guard › `SignInLookScreen`: the `guard.signInLook.actions` slot's `apply(patch, pictures?)` takes the pictures a host
   uploaded itself (a brand file's logo), so they show at their preview address before the look is saved.
