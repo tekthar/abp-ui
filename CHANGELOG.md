@@ -1,6 +1,8 @@
 # Changelog
 
-## Unreleased
+## 0.2.0-next.60
+
+A prerelease under npm's `next` tag.
 
 - `@abpjs/ui/step-up`, an entry with no React or DOM (extraction plan, round 2): `stepUpPlan(need, can)` (which way
   first, which others from each stage, whether a strong factor must be set up first, whether the code goes alone or
