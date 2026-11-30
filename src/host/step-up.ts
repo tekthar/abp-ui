@@ -17,12 +17,21 @@ export interface StepUpNeed {
 /** What asks the person to confirm who they are: true once confirmed (or a strong factor set up), false if they gave up. */
 export type StepUpHandler = (need: StepUpNeed) => Promise<boolean>;
 
-let handler: StepUpHandler | null = null;
-let pending: Promise<boolean> | null = null;
+/**
+ * The registered handler and the ask in progress, kept on `globalThis` so every copy of this module shares them: the
+ * main entry and `@abpjs/ui/step-up` are built apart, and a host's dialog registered through one must answer a call
+ * that asks through the other.
+ */
+interface StepUpShared {
+  handler: StepUpHandler | null;
+  pending: Promise<boolean> | null;
+}
+const SHARED = Symbol.for('abpjs.step-up');
+const shared: StepUpShared = ((globalThis as Record<symbol, StepUpShared | undefined>)[SHARED] ??= { handler: null, pending: null });
 
 /** The step-up dialog registers itself here (`StepUpDialog`, drawn by `AbpProvider`); null when it goes. */
 export function setStepUpHandler(next: StepUpHandler | null) {
-  handler = next;
+  shared.handler = next;
 }
 
 /** The need an error carries: its code, and the level and methods in its data. */
@@ -37,9 +46,10 @@ export function stepUpNeedOf(code: string, data: Record<string, unknown> | null 
  * nothing is registered to ask with: the call then fails with the server's refusal, as it would without.
  */
 export function requestStepUp(need: StepUpNeed = { code: 'step_up_required', level: 'password', category: null, methods: [], appCodeAlone: false }): Promise<boolean> {
+  const handler = shared.handler;
   if (!handler) return Promise.resolve(false);
-  pending ??= handler(need).finally(() => {
-    pending = null;
+  shared.pending ??= handler(need).finally(() => {
+    shared.pending = null;
   });
-  return pending;
+  return shared.pending;
 }

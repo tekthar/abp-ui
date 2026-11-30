@@ -102,6 +102,8 @@ test('calls waiting at once share one ask; with nothing to ask with, it answers 
   const both = Promise.all([requestStepUp(), requestStepUp()]);
   assert.deepEqual(await both, [true, true]);
   assert.equal(asks, 1);
+  // Kept where every copy of the module finds it (the main entry and the step-up entry are built apart).
+  assert.equal(typeof globalThis[Symbol.for('abpjs.step-up')].handler, 'function');
   setStepUpHandler(null);
   assert.equal(await requestStepUp({ code: 'step_up_required', level: 'password', category: null, methods: [], appCodeAlone: false }), false);
 });
