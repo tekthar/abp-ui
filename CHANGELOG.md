@@ -1,5 +1,15 @@
 # Changelog
 
+## 0.2.0-next.57
+
+A prerelease under npm's `next` tag.
+
+- New area **connections** (`@abpjs/ui/connections`), on AbpConnections.HttpApi 0.12.0: `ConnectionsScreen` (the
+  site's or a scope's connections), `MyConnectionsPanel` (each person's own sign-ins), `ConnectionCallback` (the host's
+  sign-in page) and `connectionsPages`.
+- New area **notify** (`@abpjs/ui/notify`), on AbpNotify.HttpApi 0.12.0: `MailSettingsScreen`, `MailLogScreen` and its
+  parts, `NoticeSettingsPanel` and `notifyPages`.
+
 ## 0.2.0-next.56
 
 A prerelease under npm's `next` tag.
