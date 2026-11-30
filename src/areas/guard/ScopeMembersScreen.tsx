@@ -304,7 +304,8 @@ function AddMemberDialog({
   }, []);
 
   const offered = roles.filter((r) => r.subjects.includes(kind));
-  const chosen = offered.find((r) => r.key === roleKey) ?? offered[0];
+  // No role until one is picked (the first offered is often the most powerful); with one on offer, that one.
+  const chosen = offered.find((r) => r.key === roleKey) ?? (offered.length === 1 ? offered[0] : undefined);
   const picked = kind === 'Account' ? person : kind === 'Group' ? group : null;
   const ready = chosen != null && (kind === 'Anonymous' || picked != null);
 
@@ -381,7 +382,10 @@ function AddMemberDialog({
         <SelectField
           value={chosen?.key ?? ''}
           onChange={(e) => setRoleKey(e.target.value)}
-          options={offered.map((r) => ({ value: r.key, label: r.name || r.key }))}
+          options={[
+            ...(offered.length === 1 ? [] : [{ value: '', label: t('chooseRole'), disabled: true }]),
+            ...offered.map((r) => ({ value: r.key, label: r.name || r.key })),
+          ]}
           data-testid="scope-member-new-role"
         />
       </Field>

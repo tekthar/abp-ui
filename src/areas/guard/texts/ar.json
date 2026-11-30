@@ -560,6 +560,7 @@
   "scopeMembers.hint": "من له دور في {label}، وما هو. لكل من في المجموعة دورها.",
   "scopeMembers.member": "العضو",
   "scopeMembers.role": "الدور",
+  "scopeMembers.chooseRole": "اختر دورًا",
   "scopeMembers.ends": "ينتهي",
   "scopeMembers.noEnd": "بلا نهاية",
   "scopeMembers.since": "منذ",

@@ -560,6 +560,7 @@
   "scopeMembers.hint": "Who has a role in {label}, and which. Everyone in a group has the group's role.",
   "scopeMembers.member": "Member",
   "scopeMembers.role": "Role",
+  "scopeMembers.chooseRole": "Choose a role",
   "scopeMembers.ends": "Ends",
   "scopeMembers.noEnd": "No end",
   "scopeMembers.since": "Since",
