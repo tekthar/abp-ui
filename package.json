@@ -64,6 +64,16 @@
       "import": "./dist/documents.js",
       "default": "./dist/documents.js"
     },
+    "./connections": {
+      "types": "./dist/connections.d.ts",
+      "import": "./dist/connections.js",
+      "default": "./dist/connections.js"
+    },
+    "./notify": {
+      "types": "./dist/notify.d.ts",
+      "import": "./dist/notify.js",
+      "default": "./dist/notify.js"
+    },
     "./package.json": "./package.json"
   },
   "files": [
