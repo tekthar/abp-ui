@@ -572,6 +572,7 @@
   "scopeMembers.addTitle": "إضافة عضو إلى {label}",
   "scopeMembers.who": "من",
   "scopeMembers.person": "الشخص",
+  "scopeMembers.agent": "وكيل",
   "scopeMembers.group": "المجموعة",
   "scopeMembers.searchPerson": "ابحث بالاسم أو اسم المستخدم",
   "scopeMembers.searchGroup": "ابحث عن المجموعات بالاسم",

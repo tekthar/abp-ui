@@ -70,3 +70,5 @@ export type ScopeMemberDto = Schemas['ScopeMemberDto'];
 export type ScopeRoleDto = Schemas['ScopeRoleDto'];
 export type AddScopeMemberInput = Schemas['AddScopeMemberInput'];
 export type ChangeScopeMemberInput = Schemas['ChangeScopeMemberInput'];
+/** People and groups a scope's editor may add (AbpGuard 0.11.0): `GET /scopes/{scopeKey}/members/candidates`. */
+export type ScopeCandidatesDto = Schemas['ScopeCandidatesDto'];

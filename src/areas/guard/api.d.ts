@@ -4162,6 +4162,48 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/guard/scopes/{scopeKey}/members/candidates": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: {
+            parameters: {
+                query?: {
+                    search?: string;
+                    type?: string;
+                };
+                header?: never;
+                path: {
+                    scopeKey: string;
+                };
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description OK */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "text/plain": components["schemas"]["ScopeCandidatesDto"];
+                        "application/json": components["schemas"]["ScopeCandidatesDto"];
+                        "text/json": components["schemas"]["ScopeCandidatesDto"];
+                    };
+                };
+            };
+        };
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/guard/second-factor/send": {
         parameters: {
             query?: never;
@@ -7228,6 +7270,22 @@ export interface components {
             descriptions?: {
                 [key: string]: string;
             };
+        };
+        ScopeCandidateAccountDto: {
+            /** Format: uuid */
+            id: string;
+            username: string;
+            displayName: string;
+            isAgent: boolean;
+        };
+        ScopeCandidateGroupDto: {
+            /** Format: uuid */
+            id: string;
+            name: string;
+        };
+        ScopeCandidatesDto: {
+            accounts: components["schemas"]["ScopeCandidateAccountDto"][];
+            groups: components["schemas"]["ScopeCandidateGroupDto"][];
         };
         ScopeMemberDto: {
             /** Format: uuid */

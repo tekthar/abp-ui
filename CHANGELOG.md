@@ -1,5 +1,12 @@
 # Changelog
 
+## Unreleased
+
+- guard › `ScopeMembersScreen`: the add dialog's pickers search AbpGuard 0.11.0's `members/candidates`, so a scope's
+  managers who aren't site admins find people and groups to add; an agent's account is marked "Agent". Against a 0.10.0
+  server (405 there) they fall back to `/accounts` and `/groups`, as before; a host's `searchAccounts` / `searchGroups`
+  still win. `api.d.ts` gains `ScopeCandidatesDto`.
+
 ## 0.2.0-next.53
 
 A prerelease under npm's `next` tag.

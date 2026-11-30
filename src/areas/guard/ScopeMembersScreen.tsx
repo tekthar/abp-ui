@@ -1,6 +1,7 @@
 import { useCallback, useRef, useState, type ReactNode } from 'react';
 import { chakra, HStack, Input, Stack, Text } from '@chakra-ui/react';
 import {
+  AbpApiError,
   Button,
   DataTable,
   errorText,
@@ -25,7 +26,10 @@ import {
   type PickerPerson,
 } from '@abpjs/ui';
 import { useGuardNs } from './texts';
-import type { AccountDto, AddScopeMemberInput, ChangeScopeMemberInput, GroupDto, ScopeMemberDto, ScopeMembersDto, ScopeRoleDto } from './types';
+import type { AccountDto, AddScopeMemberInput, ChangeScopeMemberInput, GroupDto, ScopeCandidatesDto, ScopeMemberDto, ScopeMembersDto, ScopeRoleDto } from './types';
+
+/** A person the add dialog offers; an agent's account is marked. */
+type CandidatePerson = PickerPerson & { isAgent?: boolean };
 
 /** Who may hold a role in a scope: a person's account, a group (everyone in it), or anonymous visitors (anyone). */
 export type ScopePrincipalType = 'Account' | 'Group' | 'Anonymous';
@@ -289,7 +293,7 @@ function AddMemberDialog({
   // Only the kinds some role the caller may give can go to.
   const kinds = KINDS.filter((k) => roles.some((r) => r.subjects.includes(k)));
   const [kind, setKind] = useState<ScopePrincipalType>(kinds[0] ?? 'Account');
-  const [person, setPerson] = useState<PickerPerson | null>(null);
+  const [person, setPerson] = useState<CandidatePerson | null>(null);
   const [group, setGroup] = useState<PickerGroup | null>(null);
   const [roleKey, setRoleKey] = useState('');
   const [ends, setEnds] = useState('');
@@ -309,10 +313,32 @@ function AddMemberDialog({
   const picked = kind === 'Account' ? person : kind === 'Group' ? group : null;
   const ready = chosen != null && (kind === 'Anonymous' || picked != null);
 
-  const accounts = searchAccounts ?? (async (text: string) =>
-    (await request<AccountDto[]>(`/accounts?${new URLSearchParams({ search: text })}`)).slice(0, 20));
-  const groups = searchGroups ?? (async (text: string) =>
-    (await request<GroupDto[]>(`/groups?${new URLSearchParams({ search: text })}`)).slice(0, 20));
+  // AbpGuard 0.11.0's search for whoever may change the members. A 0.10.0 server hasn't it (405: the path meets its
+  // PUT and DELETE of a member; 404 behind some proxies), and then AbpGuard's own lists, which need the caller to read
+  // accounts and, for groups, to be a site admin.
+  const older = useRef(false);
+  async function candidates(text: string, type: 'Account' | 'Group'): Promise<ScopeCandidatesDto | null> {
+    if (older.current) return null;
+    try {
+      return await request<ScopeCandidatesDto>(`${base}/candidates?${new URLSearchParams({ search: text, type })}`);
+    } catch (e) {
+      if (e instanceof AbpApiError && (e.status === 404 || e.status === 405)) {
+        older.current = true;
+        return null;
+      }
+      throw e;
+    }
+  }
+  const accounts = searchAccounts ?? (async (text: string): Promise<CandidatePerson[]> => {
+    const found = await candidates(text, 'Account');
+    if (found) return found.accounts;
+    return (await request<AccountDto[]>(`/accounts?${new URLSearchParams({ search: text })}`)).slice(0, 20);
+  });
+  const groups = searchGroups ?? (async (text: string): Promise<PickerGroup[]> => {
+    const found = await candidates(text, 'Group');
+    if (found) return found.groups;
+    return (await request<GroupDto[]>(`/groups?${new URLSearchParams({ search: text })}`)).slice(0, 20);
+  });
 
   async function add() {
     if (!chosen || !ready) return;
@@ -369,7 +395,20 @@ function AddMemberDialog({
       )}
       {kind === 'Account' && (
         <Field label={t('person')} required>
-          <PersonPicker aria-label={t('person')} value={person} onChange={setPerson} search={accounts} messages={{ placeholder: t('searchPerson') }} />
+          <PersonPicker<CandidatePerson>
+            aria-label={t('person')}
+            value={person}
+            onChange={setPerson}
+            search={accounts}
+            messages={{ placeholder: t('searchPerson') }}
+            badge={(p) =>
+              p.isAgent ? (
+                <StatusPill tone="info" dot={false}>
+                  {t('agent')}
+                </StatusPill>
+              ) : null
+            }
+          />
         </Field>
       )}
       {kind === 'Group' && (

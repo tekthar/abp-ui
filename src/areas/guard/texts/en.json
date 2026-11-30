@@ -572,6 +572,7 @@
   "scopeMembers.addTitle": "Add a member to {label}",
   "scopeMembers.who": "Who",
   "scopeMembers.person": "Person",
+  "scopeMembers.agent": "Agent",
   "scopeMembers.group": "Group",
   "scopeMembers.searchPerson": "Search by name or username",
   "scopeMembers.searchGroup": "Search groups by name",
