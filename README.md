@@ -43,6 +43,12 @@ export function Providers({ children, locale }: { children: React.ReactNode; loc
   out pages the person can't see; `SettingsLayout` draws the area; `findSettingsPage` serves a catch-all route.
 - **Rules without React:** `@abpjs/ui/rules` has the query conditions, grouping, the breadcrumb fold and the settings
   order, for code that can't load Chakra.
+- **Step-up without React:** `@abpjs/ui/step-up` is how every app confirms who someone is before a sensitive act: what
+  the server asked for (`stepUpNeedOf`) and one ask for every call waiting (`requestStepUp`, `setStepUpHandler`), which
+  way first and which others (`stepUpPlan(need, { passkeys, passkeyFirstAtAnyLevel })`), what an answer carries
+  (`StepUpAnswer`, `codeDigits`), what a refusal means (`stepUpRefusal`), the codes (`STEP_UP_REQUIRED`,
+  `STRONG_FACTOR_REQUIRED`) and the words (`stepUpTexts.en`, `.ar`). The web's `StepUpDialog` asks by it; a phone app's
+  client bundles it as it bundles the rules, and its sheet asks the same way.
 
 ## Develop
 

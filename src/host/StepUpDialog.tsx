@@ -8,6 +8,7 @@ import { AbpApiError } from './errors';
 import { useHost } from './HostContext';
 import type { HostRequestInit } from './request';
 import { setStepUpHandler, type StepUpNeed } from './step-up';
+import { stepUpPlan, stepUpRefusal, type StepUpStage, type StepUpSwitch } from '../step-up/plan';
 import ar from './step-up-texts/ar.json';
 import en from './step-up-texts/en.json';
 import { createPasskey, getPasskey, passkeysSupported } from './webauthn';
@@ -89,9 +90,12 @@ export function StepUpDialog() {
   const [copied, setCopied] = useState(false);
   const settle = useRef<((confirmed: boolean) => void) | null>(null);
   const canPasskey = passkeysSupported();
-  const strong = need?.level === 'strong';
+  // Which way first and which others: the rules every app asks by (@abpjs/ui/step-up).
+  const plan = need ? stepUpPlan(need, { passkeys: canPasskey }) : null;
   // Setting up starts with a password-level confirmation, the person's first factor's rule.
-  const settingUp = need?.code === 'strong_factor_required';
+  const settingUp = plan?.settingUp ?? false;
+  // At the strong level the app's code goes with the password.
+  const codeWithPassword = plan?.codeWithPassword ?? false;
 
   // The dialog's own calls: a refusal is shown here, never asked again through the dialog.
   const call = <T,>(path: string, init: HostRequestInit = {}) => host.request<T>(`${base}${path}`, { ...init, stepUp: false });
@@ -110,9 +114,7 @@ export function StepUpDialog() {
           setEnrolment(null);
           setRecoveryCodes([]);
           setCopied(false);
-          const passkeyFirst = asked.code !== 'strong_factor_required' && asked.level === 'strong' && asked.methods.includes('passkey') && passkeysSupported();
-          const codeFirst = asked.code !== 'strong_factor_required' && asked.level === 'strong' && asked.appCodeAlone && asked.methods.includes('app');
-          setStage(passkeyFirst ? 'passkey' : codeFirst ? 'code' : 'confirm');
+          setStage(stepUpPlan(asked, { passkeys: passkeysSupported() }).first);
           // At the strong level the code is the app's, asked with the password.
           setMethod('app');
           setOpen(true);
@@ -171,7 +173,7 @@ export function StepUpDialog() {
     setBusy(true);
     setError(null);
     try {
-      const withCode = strong && !settingUp ? { password, method: 'app', code } : ways ? { password, method, code } : { password };
+      const withCode = codeWithPassword ? { password, method: 'app', code } : ways ? { password, method, code } : { password };
       await call('/session/step-up', { method: 'POST', body: withCode });
       if (settingUp) {
         setStage('setup');
@@ -180,13 +182,14 @@ export function StepUpDialog() {
       close(true);
     } catch (e) {
       if (ended(e)) return;
+      const refusal = stepUpRefusal(e instanceof AbpApiError ? e.code : null, { codeWithPassword });
       // The password was right; the code is asked for now, and the password kept for the second try.
-      if (e instanceof AbpApiError && e.code === 'second_factor_required' && !(strong && !settingUp)) {
+      if (refusal === 'askCode') {
         await askForCode();
         return;
       }
       setError(e instanceof AbpApiError && e.message ? e.message : t('failed'));
-      if ((ways || (strong && !settingUp)) && !(e instanceof AbpApiError && e.code === 'step_up_failed')) {
+      if ((ways || codeWithPassword) && refusal !== 'wrongPassword') {
         setCode('');
         return;
       }
@@ -213,12 +216,18 @@ export function StepUpDialog() {
     }
   }
 
-  const codeAlone = !!need?.appCodeAlone && !!need.methods.includes('app') && !settingUp;
   const toStage = (next: Stage) => {
     setStage(next);
     setCode('');
     setError(null);
   };
+  /** The links to the person's other ways from a stage, as the plan offers them; the test ids its links have always had. */
+  const switchLinks = (from: StepUpStage, ids: Partial<Record<StepUpSwitch['text'], string>>, codeAsked = false) =>
+    (plan?.switches(from, codeAsked) ?? []).map((w) => (
+      <Button key={w.text} variant="link" size="sm" alignSelf="start" onClick={() => toStage(w.to)} data-testid={ids[w.text]}>
+        {t(w.text)}
+      </Button>
+    ));
 
   async function withPasskey() {
     setBusy(true);
@@ -235,7 +244,7 @@ export function StepUpDialog() {
     } catch (e) {
       if (ended(e)) return;
       // No passkey this server knows: the password and the app instead.
-      if (e instanceof AbpApiError && e.code === 'no_passkey') setStage('confirm');
+      if (stepUpRefusal(e instanceof AbpApiError ? e.code : null, { codeWithPassword }) === 'backToConfirm') setStage('confirm');
       setError(e instanceof AbpApiError && e.message ? e.message : t('failed'));
     } finally {
       setBusy(false);
@@ -375,11 +384,7 @@ export function StepUpDialog() {
             </Button>
             {busy && <Text textStyle="sm" color="fg.muted">{t('passkeyPrompt')}</Text>}
             <InlineAlert tone="danger">{error}</InlineAlert>
-            {need?.methods.includes('app') && (
-              <Button variant="link" size="sm" onClick={() => toStage(codeAlone ? 'code' : 'confirm')} data-testid="use-password-and-app">
-                {codeAlone ? t('useAppCode') : t('usePasswordAndApp')}
-              </Button>
-            )}
+            {switchLinks('passkey', { useAppCode: 'use-password-and-app', usePasswordAndApp: 'use-password-and-app', usePassword: 'use-password-and-app' })}
           </Stack>
         </Dialog.Body>
         {footer(null)}
@@ -394,23 +399,14 @@ export function StepUpDialog() {
             {codeInput(t('code'))}
             <InlineAlert tone="danger">{error}</InlineAlert>
             <Stack gap="0.5" align="start">
-              {need?.methods.includes('passkey') && canPasskey && (
-                <Button variant="link" size="sm" onClick={() => toStage('passkey')}>
-                  {t('usePasskey')}
-                </Button>
-              )}
-              {!strong && (
-                <Button variant="link" size="sm" onClick={() => toStage('confirm')} data-testid="use-password">
-                  {t('usePassword')}
-                </Button>
-              )}
+              {switchLinks('code', { usePassword: 'use-password' })}
             </Stack>
           </Stack>
         </Dialog.Body>
         {footer(t('confirm'), !looksLikeCode(code, false))}
       </form>
     );
-  } else if (stage === 'confirm' && strong && !settingUp) {
+  } else if (stage === 'confirm' && codeWithPassword) {
     body = (
       <form onSubmit={(e) => void confirm(e)}>
         <Dialog.Body>
@@ -419,11 +415,7 @@ export function StepUpDialog() {
             {passwordField(true)}
             {codeInput(t('code'))}
             <InlineAlert tone="danger">{error}</InlineAlert>
-            {need?.methods.includes('passkey') && canPasskey && (
-              <Button variant="link" size="sm" alignSelf="start" onClick={() => { setStage('passkey'); setError(null); }}>
-                {t('usePasskey')}
-              </Button>
-            )}
+            {switchLinks('confirm', {})}
           </Stack>
         </Dialog.Body>
         {footer(t('confirm'), !password || !looksLikeCode(code, false))}
@@ -482,11 +474,7 @@ export function StepUpDialog() {
               </Stack>
             )}
             <InlineAlert tone="danger">{error}</InlineAlert>
-            {codeAlone && !ways && (
-              <Button variant="link" size="sm" alignSelf="start" onClick={() => toStage('code')} data-testid="use-app-code">
-                {t('useAppCode')}
-              </Button>
-            )}
+            {!settingUp && switchLinks('confirm', { useAppCode: 'use-app-code' }, !!ways)}
           </Stack>
         </Dialog.Body>
         {footer(settingUp ? t('continue') : t('confirm'), !password || (!!ways && !looksLikeCode(code, recovery)))}

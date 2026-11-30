@@ -39,6 +39,16 @@ export default defineConfig([
     target: 'es2022',
     splitting: false,
   },
+  // Confirming who someone is (src/step-up): no React either, a file of its own, for a phone app's client to bundle.
+  {
+    entry: { 'step-up': 'src/step-up/index.ts' },
+    format: ['esm'],
+    dts: true,
+    sourcemap: true,
+    clean: false,
+    target: 'es2022',
+    splitting: false,
+  },
   ...areas.map((area) => ({
     entry: { [area]: `src/areas/${area}/index.ts` },
     format: ['esm' as const],

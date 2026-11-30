@@ -1,5 +1,17 @@
 # Changelog
 
+## Unreleased
+
+- `@abpjs/ui/step-up`, an entry with no React or DOM (extraction plan, round 2): `stepUpPlan(need, can)` (which way
+  first, which others from each stage, whether a strong factor must be set up first, whether the code goes alone or
+  with the password), `stepUpRefusal`, the answer's type and `codeDigits`, beside `stepUpNeedOf`, `requestStepUp`,
+  `setStepUpHandler`, `STEP_UP_REQUIRED`, `STRONG_FACTOR_REQUIRED` and the step-up words in English and Arabic. A phone
+  passes `passkeyFirstAtAnyLevel` to offer a passkey first at the password level too. `StepUpDialog` asks by the same
+  plan, so the web and a phone can't drift apart. Two changes in the dialog: a passkey reached from a code at the
+  password level offers "Use your password instead" (it offered the password-and-app way, which belongs to the strong
+  level); and a strong step-up for someone with neither a passkey nor an app goes to setting one up, never the
+  password alone.
+
 ## 0.2.0-next.59
 
 A prerelease under npm's `next` tag.
