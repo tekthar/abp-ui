@@ -47,8 +47,9 @@ It only shapes what's shown; AbpNotify.HttpApi decides (the host's `INotifyRight
 - `MailSettingsScreen` (`logHref`, `showNotices`): the mail server, the test and, unless `showNotices` is false,
   `NoticeSettingsPanel`. Settings read from the server's configuration (`readOnly`) are shown, not edited.
 - `MailLogScreen` (`settingsHref`, `subjectHref`): the log, by status and text, 50 a page.
-- `MailLogTable`, `MailMessageDialog` (`id`, `onRetry`) and `MailStatus`: the log's parts, for a host's own list of one
-  thing's mail (`showSubject` off there).
+- `MailLogTable`, `MailMessageDialog` (`id`, `onRetry`, `load`) and `MailStatus`: the log's parts, for a host's own
+  list of one thing's mail (`showSubject` off there). `load(id)` reads the message from the host's own route (a
+  record's mail, under the record's rights) instead of the mail log's.
 - `NoticeSettingsPanel`: the gathering window and the mails an hour.
 
 `data-testid`s kept for a host's checks: `mail-settings`, `mail-log`, `mail-message` and `notice-settings`.

@@ -1,7 +1,7 @@
-import { useState, type ReactNode } from 'react';
+import { useEffect, useRef, useState, type ReactNode } from 'react';
 import { Box, CloseButton, Dialog, HStack, Portal, Stack, Tabs, Text } from '@chakra-ui/react';
 import { ArrowDownLeft, ArrowUpRight, RotateCcw } from 'lucide-react';
-import { AppLink, Bone, boneWidth, Button, DataTable, InlineAlert, Loading, PropertyList, StatusPill, TextBone, useApiQuery, useFormatters } from '@abpjs/ui';
+import { AppLink, Bone, boneWidth, Button, DataTable, errorText, InlineAlert, Loading, PropertyList, StatusPill, TextBone, useApiQuery, useFormatters } from '@abpjs/ui';
 import { useNotifyTexts } from './texts';
 import { num, type MailMessage, type MailSummary } from './types';
 
@@ -114,6 +114,11 @@ export function MailLogTable({ rows, loading, showSubject, subjectHref, onOpen }
 export interface MailMessageDialogProps {
   /** The message's id in the mail log. */
   id: string;
+  /**
+   * Reads the message from the host's own route instead of the mail log's (a record's mail, under the record's rights).
+   * Read once per `id`.
+   */
+  load?: (id: string) => Promise<MailMessage>;
   onClose: () => void;
   /** Where its subject opens (`subjectKey`), if anywhere. */
   subjectHref?: MailSubjectHref;
@@ -121,11 +126,35 @@ export interface MailMessageDialogProps {
   onRetry?: (message: MailMessage) => Promise<MailMessage | undefined>;
 }
 
+/** The message: from the mail log, or through the host's `load` when given (read once per id). */
+function useMessage(id: string, load: MailMessageDialogProps['load']) {
+  const fromLog = useApiQuery<MailMessage>('notify', load ? null : `/mail/log/${encodeURIComponent(id)}`);
+  const latest = useRef(load);
+  latest.current = load;
+  const [own, setOwn] = useState<{ data?: MailMessage; error: string | null }>({ error: null });
+  const hostLoads = !!load;
+  useEffect(() => {
+    if (!hostLoads || !latest.current) return;
+    let live = true;
+    setOwn({ error: null });
+    latest.current(id).then(
+      (data) => live && setOwn({ data, error: null }),
+      (e) => live && setOwn({ error: errorText(e) }),
+    );
+    return () => {
+      live = false;
+    };
+  }, [id, hostLoads]);
+  return hostLoads
+    ? { data: own.data, error: own.error, setData: (data: MailMessage) => setOwn({ data, error: null }) }
+    : { data: fromLog.data, error: fromLog.error, setData: fromLog.setData };
+}
+
 /** One message as the person got it: its details, the HTML in a sandboxed frame, and the plain text. */
-export function MailMessageDialog({ id, onClose, subjectHref, onRetry }: MailMessageDialogProps) {
+export function MailMessageDialog({ id, load, onClose, subjectHref, onRetry }: MailMessageDialogProps) {
   const t = useNotifyTexts();
   const fmt = useFormatters();
-  const data = useApiQuery<MailMessage>('notify', `/mail/log/${encodeURIComponent(id)}`);
+  const data = useMessage(id, load);
   const [busy, setBusy] = useState(false);
   const m = data.data;
 
