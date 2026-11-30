@@ -63,7 +63,7 @@ the foundation's step-up dialog).
 | `guard.directory.presets` | `{ type, apply }` | a way to fill a directory's connection settings from a preset: `apply(settings)` sets them |
 | `guard.members.add.fields` | `{ scopeKey, principalType, register }` | the host's fields in `ScopeMembersScreen`'s add dialog (a contractor's company): `register(() => details)` gives its part of the member's `details`, sent with the add so the host's `IScopeMembership` sees it before anything is written; it returns a way to take it back |
 | `guard.members.row.panel` | `{ scopeKey, member, reload }` | the host's line under a member's name (their details, a link to their work there) |
-| `guard.signInLook.actions` | `{ draft, apply }` | the host's buttons in the sign-in look's header (a brand file to import): `apply(patch)` changes the draft, unsaved |
+| `guard.signInLook.actions` | `{ draft, apply }` | the host's buttons in the sign-in look's header (a brand file to import): `apply(patch, pictures?)` changes the draft, unsaved; `pictures` (`SignInPicture[]`) are ones the host uploaded itself through `/sign-in/images`, shown at their `previewUrl` before saving |
 | `guard.signInLook.preview` | `{ look }` | the host's own sign-in page drawn with the draft (`SignInLookView`: the draft and each picture's address, null where it can't be shown yet), in place of the area's outline of it |
 
 `detail.can.erase` and `detail.can.exportData` say whether the person looking may erase the account or export its data.

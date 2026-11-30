@@ -100,7 +100,8 @@ function draftOf(look: SignInLook): SignInLookDraft {
  * and a headline and a line in each language; a preview draws it as it will be. Pictures are uploaded first and named
  * by the look when it's saved; saving is the server's sensitive action, answered by the host's step-up through its
  * request. The host's own page (its frame, its words) draws the preview through the `guard.signInLook.preview` slot,
- * and its own actions (a brand file to import) go in `guard.signInLook.actions`, which can change the draft.
+ * and its own actions (a brand file to import) go in `guard.signInLook.actions`, which can change the draft
+ * (`apply(patch, pictures?)`, the pictures it uploaded itself shown before saving).
  */
 export function SignInLookScreen({ defaultImageUrl, brandColours, backgrounds, onChanged }: SignInLookScreenProps) {
   const t = useGuardNs('signInLook');
@@ -169,6 +170,15 @@ export function SignInLookScreen({ defaultImageUrl, brandColours, backgrounds, o
     }
   }
 
+  /**
+   * A host's change to the draft (its own actions: a brand file imported), unsaved; `pictures` it uploaded itself through
+   * `/sign-in/images` are shown at their preview addresses until the look names them.
+   */
+  const apply = (patch: Partial<SignInLookDraft>, pictures: SignInPicture[] = []) => {
+    if (pictures.length) setPreviews((p) => ({ ...p, ...Object.fromEntries(pictures.map((x) => [x.file, x.previewUrl ?? null])) }));
+    set(patch);
+  };
+
   const view: SignInLookView | null = draft && { ...draft, imageUrl: pictureUrl(draft.image, 'image'), logoUrl: pictureUrl(draft.logo, 'logo') };
 
   if (look.error && !look.data) return <InlineAlert tone="danger">{look.error}</InlineAlert>;
@@ -178,7 +188,7 @@ export function SignInLookScreen({ defaultImageUrl, brandColours, backgrounds, o
       <PageHeader
         title={t('title')}
         description={t('subtitle')}
-        actions={draft ? <HostSlot name="guard.signInLook.actions" context={{ draft, apply: (patch: Partial<SignInLookDraft>) => set(patch) }} /> : null}
+        actions={draft ? <HostSlot name="guard.signInLook.actions" context={{ draft, apply }} /> : null}
       />
       <Grid templateColumns={{ base: '1fr', xl: 'minmax(22rem, 30rem) minmax(0, 1fr)' }} gap="section" alignItems="start">
         <Panel data-testid="signin-look" loading={!draft}>
