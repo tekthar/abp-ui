@@ -1,6 +1,8 @@
 # Changelog
 
-## Unreleased
+## 0.2.0-next.56
+
+A prerelease under npm's `next` tag.
 
 - guard › `ScopeMembersScreen`: the pickers ask `members/candidates` only once two characters are typed (as a person
   counts them), not as the add dialog opens.
