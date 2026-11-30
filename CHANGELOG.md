@@ -1,6 +1,8 @@
 # Changelog
 
-## Unreleased
+## 0.2.0-next.63
+
+A prerelease under npm's `next` tag.
 
 - guard: the privacy screens, moved from the product (extraction plan, round 2): the person's `MyPrivacyPanel`,
   `MyDataPanel` and `MyErasurePanel`; `PrivacyNoticePrompt` and the notice's parts (`NoticeLink`, `NoticeBody`,
