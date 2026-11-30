@@ -1,6 +1,9 @@
 # Changelog
 
-## Unreleased
+## 0.2.0-next.68
+
+A prerelease under npm's `next` tag. (The tag `v0.2.0-next.67` was pushed by mistake onto the commit before
+this release, whose version was still next.66; its run stopped at the version check, so 0.2.0-next.67 was never published.)
 
 - guard › **`SignInLookScreen`**, on AbpGuard.HttpApi 0.16.0 (`/sign-in/look`, `/sign-in/images`): the sign-in page's
   look for a site's admins (centred, beside a photo or on it; the photo's side and the point kept in view; a photo and
@@ -33,11 +36,6 @@ A prerelease under npm's `next` tag.
 - connections › `ConnectionsScreen` and notify › `MailLogScreen`: a list the server refuses (a scope the person doesn't
   manage) shows only the reason, not a table's skeleton that never fills.
 - guard › `isNoticeRefusal` goes by the error's code alone, so a host's own error class counts as the refusal too.
-
-## Unreleased
-
-- guard: `isNoticeRefusal` knows the server's "accept the notice first" by its code alone, so a host whose own request
-  throws its own error class is understood too.
 
 ## 0.2.0-next.63
 
