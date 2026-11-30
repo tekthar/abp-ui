@@ -1,6 +1,8 @@
 # Changelog
 
-## Unreleased
+## 0.2.0-next.51
+
+A prerelease under npm's `next` tag.
 
 - guard › Your account's panels as the design canvas draws them (UI round 10, step 79): `AccountNameEditor`'s Change
   opens a dialog (the name in each of the site's languages); `AccountEmailsPanel` asks before removing an address ("This
