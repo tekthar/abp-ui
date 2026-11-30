@@ -1,6 +1,8 @@
 # Changelog
 
-## Unreleased
+## 0.2.0-next.59
+
+A prerelease under npm's `next` tag.
 
 - guard: the person's sessions, tokens and apps, and the OAuth consent form, so every app on AbpGuard has them:
   `MySessionsPanel` (`signedOutHref`; `describeAgent`), `MyTokensPanel` with `TokenTable` and `NewTokenDialog` (the
