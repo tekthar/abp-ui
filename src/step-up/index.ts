@@ -11,6 +11,7 @@ export { requestStepUp, setStepUpHandler, stepUpNeedOf, type StepUpHandler, type
 export { STEP_UP_REQUIRED, STRONG_FACTOR_REQUIRED } from '../host/errors';
 export {
   codeDigits,
+  looksLikeCode,
   stepUpPlan,
   stepUpRefusal,
   type StepUpAbilities,

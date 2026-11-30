@@ -91,9 +91,17 @@ export type StepUpAnswer =
   | { method: 'app'; code: string }
   | { password: string; method?: string; code?: string };
 
-/** A code as it's sent: its digits only (spaces and dashes typed between them dropped). */
+/**
+ * An app's or a sent code as it's sent: its digits only (spaces and dashes typed between them dropped). Never a
+ * recovery code, whose ten characters are letters and digits: send that as typed.
+ */
 export function codeDigits(code: string): string {
   return code.replace(/\D/g, '');
+}
+
+/** Whether what was typed can be a code yet: six digits (spaces between are fine), or a recovery code's ten characters. */
+export function looksLikeCode(value: string, recovery: boolean): boolean {
+  return recovery ? value.replace(/[^A-Za-z0-9]/g, '').length === 10 : value.replace(/\D/g, '').length === 6 && !/[^\d\s]/.test(value);
 }
 
 /**

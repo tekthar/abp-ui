@@ -2,7 +2,7 @@
 // what the server's refusal asks for (stepUpNeedOf); one ask for every call waiting; what a refused answer means.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { codeDigits, stepUpPlan, stepUpRefusal } from '../src/step-up/plan.ts';
+import { codeDigits, looksLikeCode, stepUpPlan, stepUpRefusal } from '../src/step-up/plan.ts';
 import { requestStepUp, setStepUpHandler, stepUpNeedOf } from '../src/host/step-up.ts';
 
 const need = (level, methods, appCodeAlone, code = 'step_up_required') => ({ code, level, methods, appCodeAlone });
@@ -118,4 +118,10 @@ test('a refused answer: back to the password, a code asked, a wrong password or 
   assert.equal(stepUpRefusal(null, passwordLevel), 'other');
   assert.equal(codeDigits('123 456'), '123456');
   assert.equal(codeDigits('12-34-56'), '123456');
+  // A code's shape before it's sent: six digits, or a recovery code's ten letters and digits.
+  assert.equal(looksLikeCode('123 456', false), true);
+  assert.equal(looksLikeCode('12345', false), false);
+  assert.equal(looksLikeCode('12a456', false), false);
+  assert.equal(looksLikeCode('4F7K-2M9Q8H', true), true);
+  assert.equal(looksLikeCode('4F7K-2M9Q', true), false);
 });

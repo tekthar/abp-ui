@@ -8,7 +8,9 @@ import { AbpApiError } from './errors';
 import { useHost } from './HostContext';
 import type { HostRequestInit } from './request';
 import { setStepUpHandler, type StepUpNeed } from './step-up';
-import { stepUpPlan, stepUpRefusal, type StepUpStage, type StepUpSwitch } from '../step-up/plan';
+import { looksLikeCode, stepUpPlan, stepUpRefusal, type StepUpStage, type StepUpSwitch } from '../step-up/plan';
+
+export { looksLikeCode };
 import ar from './step-up-texts/ar.json';
 import en from './step-up-texts/en.json';
 import { createPasskey, getPasskey, passkeysSupported } from './webauthn';
@@ -46,10 +48,6 @@ type Ways = { hasApp: boolean; senders: Sender[] };
  */
 type Stage = 'confirm' | 'code' | 'passkey' | 'setup' | 'setupPasskey' | 'setupApp' | 'recovery';
 
-/** Whether what was typed can be a code yet: six digits (spaces between are fine), or a recovery code's ten characters. */
-export function looksLikeCode(value: string, recovery: boolean): boolean {
-  return recovery ? value.replace(/[^A-Za-z0-9]/g, '').length === 10 : value.replace(/\D/g, '').length === 6 && !/[^\d\s]/.test(value);
-}
 
 const SEND_ERRORS: Record<string, string> = { too_many_attempts: 'tooManySends', unreachable: 'unreachable', not_sent: 'notSent' };
 
