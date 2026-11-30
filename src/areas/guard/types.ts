@@ -64,3 +64,9 @@ export type PluginState = 'Installed' | 'Enabled' | 'Disabled' | 'Failed';
 /** A number the API may give as a string (its 64-bit counts). */
 export const num = (value: number | string | null | undefined): number =>
   value == null || value === '' ? 0 : typeof value === 'number' ? value : Number(value);
+/** A scope's members (AbpGuard 0.10.0): `GET /scopes/{scopeKey}/members`. */
+export type ScopeMembersDto = Schemas['ScopeMembersDto'];
+export type ScopeMemberDto = Schemas['ScopeMemberDto'];
+export type ScopeRoleDto = Schemas['ScopeRoleDto'];
+export type AddScopeMemberInput = Schemas['AddScopeMemberInput'];
+export type ChangeScopeMemberInput = Schemas['ChangeScopeMemberInput'];

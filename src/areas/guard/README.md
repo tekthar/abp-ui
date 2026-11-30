@@ -61,6 +61,8 @@ the foundation's step-up dialog).
 | `guard.account.panels` | `{ account, detail, reload }` | the host's panels below an account's addresses |
 | `guard.directory.panel` | `{ directoryId, directoryType }` | panels for a directory of a type, below its settings (a connector's own) |
 | `guard.directory.presets` | `{ type, apply }` | a way to fill a directory's connection settings from a preset: `apply(settings)` sets them |
+| `guard.members.add.fields` | `{ scopeKey, principalType, register }` | the host's fields in `ScopeMembersScreen`'s add dialog (a contractor's company): `register(() => details)` gives its part of the member's `details`, sent with the add so the host's `IScopeMembership` sees it before anything is written; it returns a way to take it back |
+| `guard.members.row.panel` | `{ scopeKey, member, reload }` | the host's line under a member's name (their details, a link to their work there) |
 
 `detail.can.erase` and `detail.can.exportData` say whether the person looking may erase the account or export its data.
 
@@ -87,6 +89,12 @@ English words unless `titles` gives the host's.
 | `DirectoryScreen` | `id`, `routes` | a directory: its settings, a connection test and a test sign-in, syncs |
 | `SignUpScreen` | `directoriesPage` | sign-up's settings; `directoriesPage: false` when the host has no Directories page, so the hint doesn't send people there |
 | `AnonymousScreen` | `roleName` | what anonymous visitors are given; `roleName` names a role the host ships in the reader's language |
+
+A scope's members, for the host's page about the scope (a project's Members settings, a unit's people):
+
+| Screen | Props | For |
+|---|---|---|
+| `ScopeMembersScreen` | `scopeKey`, `title`, `description`, `searchAccounts`, `searchGroups`, `onChange` | who has which role there (a person, a group, anonymous visitors), through `/scopes/{scopeKey}/members` (**AbpGuard.HttpApi 0.10.0**, the host's `IScopeMembership` answering the scope). Only the roles the caller may give, and to whom, are offered; a role changes in its row (a new grant, the end kept), a member is added in a dialog (with an end, and the host's details), and removed after asking. Each write is a step-up ("members"). The pickers search AbpGuard's own account and group lists by default, which need the caller to read accounts and, for groups, to be a site admin: a host whose scope managers aren't admins gives `searchAccounts` and `searchGroups` (`PickerPerson`, `PickerGroup`). Role names are the server's (`ScopeRoleOption.Name`), so the host gives them in the request's language |
 
 A person's own, for the host's page about them:
 

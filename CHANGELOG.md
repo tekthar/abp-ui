@@ -1,5 +1,16 @@
 # Changelog
 
+## Unreleased
+
+- guard: `ScopeMembersScreen({ scopeKey })`, a scope's members through AbpGuard 0.10.0's scope members (the host's
+  `IScopeMembership`): each person, group and anonymous visitors with their role, its end and since when; only the roles
+  the caller may give, and to whom; a role changed in its row (a new grant, the end kept), a member added in a dialog
+  (who, the role with its description, an optional end, the host's details) and removed after asking; a repeat says the
+  member has the role already. Slots `guard.members.add.fields` (`{ scopeKey, principalType, register }`, the details
+  sent with the add) and `guard.members.row.panel` (`{ scopeKey, member, reload }`). The pickers search AbpGuard's own
+  lists unless the host gives `searchAccounts` / `searchGroups`.
+- guard › Your account: an address stays on one line in `AccountEmailsPanel`'s table (it scrolls sideways when narrow).
+
 ## 0.2.0-next.51
 
 A prerelease under npm's `next` tag.

@@ -50,6 +50,12 @@ export {
   type AppSetupProps,
   type AppSetupState,
 } from './SecondFactorParts';
+export {
+  ScopeMembersScreen,
+  type RegisterMemberDetails,
+  type ScopeMembersScreenProps,
+  type ScopePrincipalType,
+} from './ScopeMembersScreen';
 export { SignUpScreen, type SignUpScreenProps } from './SignUpScreen';
 export { StrongFactorBanner, type StrongFactorState } from './StrongFactorBanner';
 export { guardRoutes, type GuardRoutes } from './routes';

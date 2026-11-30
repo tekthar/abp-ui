@@ -111,9 +111,11 @@ export function AccountEmailsPanel({ addresses, base, canEdit, onChange }: Accou
     {
       id: 'email',
       header: t('address'),
+      // An address reads as one piece: it doesn't wrap where the table has room to scroll.
+      nowrap: true,
       sortValue: (r) => r.email,
       cell: (r) => (
-        <Text as="span" fontWeight={r.mailGoesHere ? 'medium' : undefined} dir="ltr" wordBreak="break-all">
+        <Text as="span" fontWeight={r.mailGoesHere ? 'medium' : undefined} dir="ltr">
           {r.email}
         </Text>
       ),
