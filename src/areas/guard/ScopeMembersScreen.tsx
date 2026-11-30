@@ -61,6 +61,12 @@ export interface ScopeMembersScreenProps {
 
 const KINDS: ScopePrincipalType[] = ['Account', 'Group', 'Anonymous'];
 
+/** Characters as a person counts them (an accented or Arabic letter is one), as AbpGuard counts a search's length. */
+function letters(text: string): number {
+  if (typeof Intl !== 'undefined' && 'Segmenter' in Intl) return [...new Intl.Segmenter(undefined, { granularity: 'grapheme' }).segment(text)].length;
+  return Array.from(text).length;
+}
+
 /**
  * A scope's members through AbpGuard's scope members (0.10.0): each person, group and anonymous visitors with their
  * role there, what roles the caller may give and to whom (the host's `IScopeMembership` decides), a role changed in its
@@ -319,6 +325,8 @@ function AddMemberDialog({
   const older = useRef(false);
   async function candidates(text: string, type: 'Account' | 'Group'): Promise<ScopeCandidatesDto | null> {
     if (older.current) return null;
+    // The server looks from two characters as a person counts them; shorter, there's nothing to ask it.
+    if (letters(text.trim()) < 2) return { accounts: [], groups: [] };
     try {
       return await request<ScopeCandidatesDto>(`${base}/candidates?${new URLSearchParams({ search: text, type })}`);
     } catch (e) {
