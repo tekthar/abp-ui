@@ -1,5 +1,13 @@
 # Changelog
 
+## 0.2.0-next.65
+
+A prerelease under npm's `next` tag.
+
+- New area **cluster** (`@abpjs/ui/cluster`), on AbpCluster.Backups.HttpApi 0.8.0: `BackupsScreen` (the schedule, a
+  backup now followed to done, each backup's log, the dump's download through its one-time link) and `backupsPages`.
+  Jobs and queues join it once AbpCluster.Coordination has its API.
+
 ## 0.2.0-next.64
 
 A prerelease under npm's `next` tag.
