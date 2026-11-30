@@ -1,5 +1,13 @@
 # Changelog
 
+## Unreleased
+
+- guard: the person's sessions, tokens and apps, and the OAuth consent form, so every app on AbpGuard has them:
+  `MySessionsPanel` (`signedOutHref`; `describeAgent`), `MyTokensPanel` with `TokenTable` and `NewTokenDialog` (the
+  host's `projects` and `tools` as loaders; without them a token is for everywhere and every tool), `MyAppsPanel`,
+  `AdminAppsPanel`, and `OAuthConsentForm` (`readScope` and `csrfCookie` when the host renamed AbpGuard's). Their words
+  in English and Arabic.
+
 ## 0.2.0-next.58
 
 A prerelease under npm's `next` tag.

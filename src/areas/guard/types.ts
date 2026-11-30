@@ -72,3 +72,15 @@ export type AddScopeMemberInput = Schemas['AddScopeMemberInput'];
 export type ChangeScopeMemberInput = Schemas['ChangeScopeMemberInput'];
 /** People and groups a scope's editor may add (AbpGuard 0.11.0): `GET /scopes/{scopeKey}/members/candidates`. */
 export type ScopeCandidatesDto = Schemas['ScopeCandidatesDto'];
+/** Where the person is signed in (`/me/sessions`), and what ending them all but this one ended. */
+export type AccountSessionDto = Schemas['AccountSessionDto'];
+export type SessionsEndedDto = Schemas['SessionsEndedDto'];
+/** Personal access tokens (`/me/tokens`), a new one with its secret shown once, and the site's limits on them. */
+export type PersonalTokenDto = Schemas['PersonalTokenDto'];
+export type NewPersonalTokenDto = Schemas['NewPersonalTokenDto'];
+export type TokenLimitsDto = Schemas['TokenLimitsDto'];
+/** Apps allowed to act for the person (`/me/apps`), the site's apps (`/oauth/apps`), and an app asking for consent. */
+export type OAuthGrantDto = Schemas['OAuthGrantDto'];
+export type OAuthAppDto = Schemas['OAuthAppDto'];
+export type NewOAuthAppDto = Schemas['NewOAuthAppDto'];
+export type OAuthClientDto = Schemas['OAuthClientDto'];

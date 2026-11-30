@@ -34,6 +34,20 @@ export { GroupTwoFactorPanel, TWO_FACTOR_MODES } from './GroupTwoFactorPanel';
 export { CountList, MergesPanel, useCountLabel, usePartLabel, type MergesPanelProps } from './MergeParts';
 export { MergeScreen, type MergeScreenProps } from './MergeScreen';
 export { MySecondFactorsPanel, type MySecondFactorsPanelProps } from './MySecondFactorsPanel';
+export { describeAgent, MySessionsPanel, type MySessionsPanelProps } from './MySessionsPanel';
+export { AdminAppsPanel, MyAppsPanel } from './OAuthApps';
+export { OAuthConsentForm, type OAuthConsentFormProps } from './OAuthConsentForm';
+export {
+  MyTokensPanel,
+  NewTokenDialog,
+  TokenTable,
+  type MyTokensPanelProps,
+  type NewTokenDialogProps,
+  type TokenChoices,
+  type TokenProjectOption,
+  type TokenTableProps,
+  type TokenToolOption,
+} from './Tokens';
 export { useWrittenName } from './names';
 export { guardPages, type GuardPageKey } from './pages';
 export { AppSetupDialog, RecoveryCodesDialog, type AppSetupDialogProps } from './SecondFactorDialogs';
@@ -62,6 +76,7 @@ export { guardRoutes, type GuardRoutes } from './routes';
 export { AccountStatusPill, FlagPill, PassFail, PluginStatePill, SyncResultPill, SyncStatus } from './status';
 export { useGuardNs, useGuardTexts, withParts, type GuardText } from './texts';
 export type {
+  AccountSessionDto,
   AccountCanDto,
   AccountDetailDto,
   AccountDto,
@@ -90,14 +105,22 @@ export type {
   MergeCountDto,
   MergePreviewDto,
   MySecondFactorsDto,
+  NewOAuthAppDto,
+  NewPersonalTokenDto,
+  OAuthAppDto,
+  OAuthClientDto,
+  OAuthGrantDto,
+  PersonalTokenDto,
   PluginState,
   SecondFactorDto,
   SecondFactorSenderDto,
   SignUpSettingsDto,
   SignUpDirectoryDto,
   SignUpSettingsInput,
+  SessionsEndedDto,
   SyncRunDto,
   TestLoginResult,
   TestLoginStepName,
+  TokenLimitsDto,
 } from './types';
 export { num } from './types';

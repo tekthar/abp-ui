@@ -101,7 +101,14 @@ A person's own, for the host's page about them:
 | Screen | Props | For |
 |---|---|---|
 | `MySecondFactorsPanel` | `setUpNow`, `onSetUpChosen`, `onChange` | their passkeys and authenticator apps, recovery codes; adding a passkey (the foundation's `createPasskey`), setting up an app, removing one, renaming a passkey, each in a dialog. Setting up a first factor counts two steps (the app, then its recovery codes); recovery codes show once, in a dialog left only by "I've saved them". Each change is a step-up the foundation's dialog asks. `setUpNow` opens the app's setup at once (signing in sent them there); `onChange` tells the host their factors changed |
+| `MySessionsPanel` | `signedOutHref` | where they're signed in (browsers, the phone app, scripts), this one marked; ending one or all but this one, each after asking; ending this browser's session signs them out and loads `signedOutHref` (the site's root by default). `describeAgent` names a browser from its user agent |
+| `MyTokensPanel` | `projects`, `tools` | their personal access tokens: made (a name, read or read and write, the host's places and tools when the host gives loaders for them, how long it lives within the site's limit; the secret shown once), regenerated and revoked. `TokenTable` and `NewTokenDialog` are exported for a site's list and a service account's tokens |
+| `MyAppsPanel` | | the apps they've allowed to act for them, with what access and when last used; each can be taken back |
 | `StrongFactorBanner` | `strongFactor`, `setUpHref` | a site admin required to have a strong factor who has none yet: by when, and a link to set one up |
+
+`AdminAppsPanel` is the site's OAuth apps for site admins (MCP clients that registered themselves and apps made here,
+a confidential one's secret shown once). `OAuthConsentForm` is the consent page's form: give it the authorization
+request's `query`, and the host's `readScope` and `csrfCookie` when it renamed AbpGuard's (`api.read`, `guard_csrf`).
 
 `AppSetup`, `RecoveryCodes` and `CodeInput` are exported for a host's sign-in, which sets up a factor the same way, and
 `AppSetupDialog` and `RecoveryCodesDialog` for one that wants them in a dialog. Their parts are exported for a host's own
