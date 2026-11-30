@@ -1,6 +1,8 @@
 # Changelog
 
-## Unreleased
+## 0.2.0-next.52
+
+A prerelease under npm's `next` tag.
 
 - guard: `ScopeMembersScreen({ scopeKey })`, a scope's members through AbpGuard 0.10.0's scope members (the host's
   `IScopeMembership`): each person, group and anonymous visitors with their role, its end and since when; only the roles
