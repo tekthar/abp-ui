@@ -1,5 +1,13 @@
 # Changelog
 
+## 0.2.0-next.64
+
+A prerelease under npm's `next` tag.
+
+- connections › `ConnectionsScreen` and notify › `MailLogScreen`: a list the server refuses (a scope the person doesn't
+  manage) shows only the reason, not a table's skeleton that never fills.
+- guard › `isNoticeRefusal` goes by the error's code alone, so a host's own error class counts as the refusal too.
+
 ## Unreleased
 
 - guard: `isNoticeRefusal` knows the server's "accept the notice first" by its code alone, so a host whose own request
