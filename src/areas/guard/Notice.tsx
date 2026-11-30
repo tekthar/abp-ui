@@ -40,7 +40,11 @@ export const PRIVACY_NOTICE_HREF = '/privacy';
 export const ACCEPT_NOTICE = 'accept_notice';
 
 /** Whether an error is the server refusing a notice that isn't the one now. */
-export const isNoticeRefusal = (e: unknown) => e instanceof AbpApiError && e.code === ACCEPT_NOTICE;
+/**
+ * The server asks for the current notice to be accepted first. By the error's code alone, whatever threw it: the host's
+ * own request may throw its own error class.
+ */
+export const isNoticeRefusal = (e: unknown) => typeof e === 'object' && e !== null && (e as { code?: unknown }).code === ACCEPT_NOTICE;
 
 const DAY: Intl.DateTimeFormatOptions = { dateStyle: 'medium' };
 

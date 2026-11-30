@@ -1,5 +1,10 @@
 # Changelog
 
+## Unreleased
+
+- guard: `isNoticeRefusal` knows the server's "accept the notice first" by its code alone, so a host whose own request
+  throws its own error class is understood too.
+
 ## 0.2.0-next.63
 
 A prerelease under npm's `next` tag.
